@@ -1,0 +1,11 @@
+{
+  "stack": "rust", "arch": "x86_64", "os": "linux",
+  "ecrecover_libsecp256k1_ns": 45384, "ecrecover_k256_ns": 197662,
+  "vectors_verified_per_lib": 200, "tampered_rejected_per_lib": 200,
+  "mldsa": [
+    {"lib": "RustCrypto ml-dsa 0.1.3", "mldsa65_ns": 140606, "mldsa87_ns": 226937, "gas65_vs_libsecp": 9294, "gas87_vs_libsecp": 15001, "gas65_vs_k256": 2134, "gas87_vs_k256": 3444},
+    {"lib": "fips204 0.5.1", "mldsa65_ns": 179018, "mldsa87_ns": 296365, "gas65_vs_libsecp": 11834, "gas87_vs_libsecp": 19591, "gas65_vs_k256": 2717, "gas87_vs_k256": 4498},
+    {"lib": "libcrux-ml-dsa 0.0.13 (SIMD)", "mldsa65_ns": 82550, "mldsa87_ns": 133326, "gas65_vs_libsecp": 5457, "gas87_vs_libsecp": 8813, "gas65_vs_k256": 1253, "gas87_vs_k256": 2024},
+    {"lib": "libcrux-ml-dsa 0.0.13 (portable)", "mldsa65_ns": 149694, "mldsa87_ns": 246618, "gas65_vs_libsecp": 9895, "gas87_vs_libsecp": 16302, "gas65_vs_k256": 2272, "gas87_vs_k256": 3743}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "ecrecover_cgo_ns": 15301.396,
+  "ecrecover_purego_ns": 87071.583,
+  "gas65_vs_cgo": 15959.646753799456,
+  "gas65_vs_purego": 2804.6449436896078,
+  "gas87_vs_cgo": 27244.074788993108,
+  "gas87_vs_purego": 4787.697232976688,
+  "go": "go1.27.4",
+  "goarch": "arm64",
+  "goos": "darwin",
+  "mldsa65_verify_ns": 81401.625,
+  "mldsa87_verify_ns": 138957.459,
+  "mldsa_lib": "cloudflare/circl v1.6.1",
+  "stack": "go",
+  "tampered_rejected": 200,
+  "vectors_verified": 200
+}
