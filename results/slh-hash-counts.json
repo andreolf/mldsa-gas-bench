@@ -1,0 +1,405 @@
+{
+ "what": "hash work per SLH-DSA verification, counted on the vectors in vectors/",
+ "results": [
+  {
+   "scheme": "SLH-DSA-SHA2-128s",
+   "vectors": 20,
+   "signature_bytes": 7856,
+   "hash_calls": {
+    "min": 1980,
+    "median": 2130,
+    "max": 2220
+   },
+   "calls_by_role_median": {
+    "F": 1889,
+    "H": 231,
+    "T": 8,
+    "H_msg": 2
+   },
+   "compressions": {
+    "sha256": {
+     "min": 4026,
+     "median": 4326,
+     "max": 4506
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 2048,
+     "median": 2198,
+     "max": 2288
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-128f",
+   "vectors": 10,
+   "signature_bytes": 17088,
+   "hash_calls": {
+    "min": 5933,
+    "median": 6173,
+    "max": 6278
+   },
+   "calls_by_role_median": {
+    "F": 5883,
+    "H": 264,
+    "T": 23,
+    "H_msg": 3
+   },
+   "compressions": {
+    "sha256": {
+     "min": 12072,
+     "median": 12552,
+     "max": 12762
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 6142,
+     "median": 6382,
+     "max": 6487
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-192s",
+   "vectors": 20,
+   "signature_bytes": 16224,
+   "hash_calls": {
+    "min": 2893,
+    "median": 3073,
+    "max": 3193
+   },
+   "calls_by_role_median": {
+    "F": 2762,
+    "H": 301,
+    "T": 8,
+    "H_msg": 2
+   },
+   "compressions": {
+    "sha256": {
+     "min": 5164,
+     "median": 5524,
+     "max": 5764
+    },
+    "sha512": {
+     "min": 687,
+     "median": 687,
+     "max": 687
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 2582,
+     "median": 2762,
+     "max": 2882
+    },
+    "sha512": {
+     "min": 378,
+     "median": 378,
+     "max": 378
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-192f",
+   "vectors": 10,
+   "signature_bytes": 35664,
+   "hash_calls": {
+    "min": 8803,
+    "median": 8923,
+    "max": 9328
+   },
+   "calls_by_role_median": {
+    "F": 8568,
+    "H": 330,
+    "T": 23,
+    "H_msg": 2
+   },
+   "compressions": {
+    "sha256": {
+     "min": 16896,
+     "median": 17136,
+     "max": 17946
+    },
+    "sha512": {
+     "min": 913,
+     "median": 913,
+     "max": 913
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 8448,
+     "median": 8568,
+     "max": 8973
+    },
+    "sha512": {
+     "min": 560,
+     "median": 560,
+     "max": 560
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-256s",
+   "vectors": 20,
+   "signature_bytes": 29792,
+   "hash_calls": {
+    "min": 4245,
+    "median": 4470,
+    "max": 4770
+   },
+   "calls_by_role_median": {
+    "F": 4087,
+    "H": 372,
+    "T": 9,
+    "H_msg": 2
+   },
+   "compressions": {
+    "sha256": {
+     "min": 7724,
+     "median": 8174,
+     "max": 8774
+    },
+    "sha512": {
+     "min": 907,
+     "median": 907,
+     "max": 907
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 3862,
+     "median": 4087,
+     "max": 4387
+    },
+    "sha512": {
+     "min": 526,
+     "median": 526,
+     "max": 526
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-256f",
+   "vectors": 10,
+   "signature_bytes": 49856,
+   "hash_calls": {
+    "min": 8718,
+    "median": 8973,
+    "max": 9378
+   },
+   "calls_by_role_median": {
+    "F": 8570,
+    "H": 383,
+    "T": 18,
+    "H_msg": 2
+   },
+   "compressions": {
+    "sha256": {
+     "min": 16630,
+     "median": 17140,
+     "max": 17950
+    },
+    "sha512": {
+     "min": 1104,
+     "median": 1104,
+     "max": 1104
+    }
+   },
+   "compressions_seed_block_cached": {
+    "sha256": {
+     "min": 8315,
+     "median": 8570,
+     "max": 8975
+    },
+    "sha512": {
+     "min": 703,
+     "median": 703,
+     "max": 703
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-128s",
+   "vectors": 20,
+   "signature_bytes": 7856,
+   "hash_calls": {
+    "min": 2009,
+    "median": 2159,
+    "max": 2234
+   },
+   "calls_by_role_median": {
+    "F": 1919,
+    "H": 231,
+    "T": 8,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 2039,
+     "median": 2189,
+     "max": 2264
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 2039,
+     "median": 2189,
+     "max": 2264
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-128f",
+   "vectors": 10,
+   "signature_bytes": 17088,
+   "hash_calls": {
+    "min": 5886,
+    "median": 6201,
+    "max": 6381
+   },
+   "calls_by_role_median": {
+    "F": 5913,
+    "H": 264,
+    "T": 23,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 5978,
+     "median": 6293,
+     "max": 6473
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 5978,
+     "median": 6293,
+     "max": 6473
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-192s",
+   "vectors": 20,
+   "signature_bytes": 16224,
+   "hash_calls": {
+    "min": 2982,
+    "median": 3102,
+    "max": 3237
+   },
+   "calls_by_role_median": {
+    "F": 2792,
+    "H": 301,
+    "T": 8,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 3048,
+     "median": 3168,
+     "max": 3303
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 3048,
+     "median": 3168,
+     "max": 3303
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-192f",
+   "vectors": 10,
+   "signature_bytes": 35664,
+   "hash_calls": {
+    "min": 8742,
+    "median": 9057,
+    "max": 9252
+   },
+   "calls_by_role_median": {
+    "F": 8703,
+    "H": 330,
+    "T": 23,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 8946,
+     "median": 9261,
+     "max": 9456
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 8946,
+     "median": 9261,
+     "max": 9456
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-256s",
+   "vectors": 20,
+   "signature_bytes": 29792,
+   "hash_calls": {
+    "min": 4244,
+    "median": 4469,
+    "max": 4604
+   },
+   "calls_by_role_median": {
+    "F": 4087,
+    "H": 372,
+    "T": 9,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 4377,
+     "median": 4602,
+     "max": 4737
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 4377,
+     "median": 4602,
+     "max": 4737
+    }
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-256f",
+   "vectors": 10,
+   "signature_bytes": 49856,
+   "hash_calls": {
+    "min": 8672,
+    "median": 8912,
+    "max": 9287
+   },
+   "calls_by_role_median": {
+    "F": 8510,
+    "H": 383,
+    "T": 18,
+    "H_msg": 1
+   },
+   "compressions": {
+    "keccak_f1600": {
+     "min": 8952,
+     "median": 9192,
+     "max": 9567
+    }
+   },
+   "compressions_seed_block_cached": {
+    "keccak_f1600": {
+     "min": 8952,
+     "median": 9192,
+     "max": 9567
+    }
+   }
+  }
+ ]
+}

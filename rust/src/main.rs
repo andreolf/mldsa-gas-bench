@@ -178,9 +178,18 @@ macro_rules! slh_fns {
         }
     };
 }
-slh_fns!(rc128s, f128s, Sha2_128s, slh_dsa_sha2_128s);
-slh_fns!(rc192s, f192s, Sha2_192s, slh_dsa_sha2_192s);
-slh_fns!(rc256s, f256s, Sha2_256s, slh_dsa_sha2_256s);
+slh_fns!(rc_sha2_128s, f_sha2_128s, Sha2_128s, slh_dsa_sha2_128s);
+slh_fns!(rc_sha2_128f, f_sha2_128f, Sha2_128f, slh_dsa_sha2_128f);
+slh_fns!(rc_sha2_192s, f_sha2_192s, Sha2_192s, slh_dsa_sha2_192s);
+slh_fns!(rc_sha2_192f, f_sha2_192f, Sha2_192f, slh_dsa_sha2_192f);
+slh_fns!(rc_sha2_256s, f_sha2_256s, Sha2_256s, slh_dsa_sha2_256s);
+slh_fns!(rc_sha2_256f, f_sha2_256f, Sha2_256f, slh_dsa_sha2_256f);
+slh_fns!(rc_shake_128s, f_shake_128s, Shake128s, slh_dsa_shake_128s);
+slh_fns!(rc_shake_128f, f_shake_128f, Shake128f, slh_dsa_shake_128f);
+slh_fns!(rc_shake_192s, f_shake_192s, Shake192s, slh_dsa_shake_192s);
+slh_fns!(rc_shake_192f, f_shake_192f, Shake192f, slh_dsa_shake_192f);
+slh_fns!(rc_shake_256s, f_shake_256s, Shake256s, slh_dsa_shake_256s);
+slh_fns!(rc_shake_256f, f_shake_256f, Shake256f, slh_dsa_shake_256f);
 
 fn seed32(tag: &str, i: usize) -> [u8; 32] {
     let mut k = Keccak::v256();
@@ -214,11 +223,11 @@ fn gen(dir: &str) {
         write_vectors(&format!("{dir}/mldsa44_32.rsp"), "ML-DSA-44, 32-byte messages, empty context, signer fips204 0.5.1", &rows);
     }
     macro_rules! slh_gen {
-        ($m:ident, $file:expr, $title:expr) => {{
+        ($m:ident, $file:expr, $title:expr, $n:expr) => {{
             use fips205::traits::{KeyGen as _, SerDes as _, Signer as _};
             use fips205::$m::KG;
             let mut rng = rand::rngs::StdRng::from_seed(seed32($file, 0));
-            let rows: Vec<_> = (0..20)
+            let rows: Vec<_> = (0..$n)
                 .map(|i| {
                     let (pk, sk) = KG::try_keygen_with_rng(&mut rng).unwrap();
                     let msg = seed32($file, i + 1).to_vec();
@@ -229,9 +238,18 @@ fn gen(dir: &str) {
             write_vectors(&format!("{dir}/{}", $file), $title, &rows);
         }};
     }
-    slh_gen!(slh_dsa_sha2_128s, "slhdsa_sha2_128s_32.rsp", "SLH-DSA-SHA2-128s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0");
-    slh_gen!(slh_dsa_sha2_192s, "slhdsa_sha2_192s_32.rsp", "SLH-DSA-SHA2-192s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0");
-    slh_gen!(slh_dsa_sha2_256s, "slhdsa_sha2_256s_32.rsp", "SLH-DSA-SHA2-256s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0");
+    slh_gen!(slh_dsa_sha2_128s, "slhdsa_sha2_128s_32.rsp", "SLH-DSA-SHA2-128s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_sha2_128f, "slhdsa_sha2_128f_32.rsp", "SLH-DSA-SHA2-128f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
+    slh_gen!(slh_dsa_sha2_192s, "slhdsa_sha2_192s_32.rsp", "SLH-DSA-SHA2-192s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_sha2_192f, "slhdsa_sha2_192f_32.rsp", "SLH-DSA-SHA2-192f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
+    slh_gen!(slh_dsa_sha2_256s, "slhdsa_sha2_256s_32.rsp", "SLH-DSA-SHA2-256s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_sha2_256f, "slhdsa_sha2_256f_32.rsp", "SLH-DSA-SHA2-256f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
+    slh_gen!(slh_dsa_shake_128s, "slhdsa_shake_128s_32.rsp", "SLH-DSA-SHAKE-128s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_shake_128f, "slhdsa_shake_128f_32.rsp", "SLH-DSA-SHAKE-128f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
+    slh_gen!(slh_dsa_shake_192s, "slhdsa_shake_192s_32.rsp", "SLH-DSA-SHAKE-192s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_shake_192f, "slhdsa_shake_192f_32.rsp", "SLH-DSA-SHAKE-192f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
+    slh_gen!(slh_dsa_shake_256s, "slhdsa_shake_256s_32.rsp", "SLH-DSA-SHAKE-256s, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 20);
+    slh_gen!(slh_dsa_shake_256f, "slhdsa_shake_256f_32.rsp", "SLH-DSA-SHAKE-256f, 32-byte messages, empty context, deterministic signing, signer fips205 0.5.0", 10);
 }
 
 fn extra(dir: &str) {
@@ -245,12 +263,12 @@ fn extra(dir: &str) {
         ("ML-DSA-44", "fips204 0.5.1", &v44, f44, 10),
         ("ML-DSA-44", "libcrux-ml-dsa 0.0.13 (SIMD)", &v44, lc44, 10),
         ("ML-DSA-44", "libcrux-ml-dsa 0.0.13 (portable)", &v44, lc44_portable, 10),
-        ("SLH-DSA-SHA2-128s", "RustCrypto slh-dsa 0.2.0", &s128, rc128s, 5),
-        ("SLH-DSA-SHA2-128s", "fips205 0.5.0", &s128, f128s, 5),
-        ("SLH-DSA-SHA2-192s", "RustCrypto slh-dsa 0.2.0", &s192, rc192s, 5),
-        ("SLH-DSA-SHA2-192s", "fips205 0.5.0", &s192, f192s, 5),
-        ("SLH-DSA-SHA2-256s", "RustCrypto slh-dsa 0.2.0", &s256, rc256s, 5),
-        ("SLH-DSA-SHA2-256s", "fips205 0.5.0", &s256, f256s, 5),
+        ("SLH-DSA-SHA2-128s", "RustCrypto slh-dsa 0.2.0", &s128, rc_sha2_128s, 5),
+        ("SLH-DSA-SHA2-128s", "fips205 0.5.0", &s128, f_sha2_128s, 5),
+        ("SLH-DSA-SHA2-192s", "RustCrypto slh-dsa 0.2.0", &s192, rc_sha2_192s, 5),
+        ("SLH-DSA-SHA2-192s", "fips205 0.5.0", &s192, f_sha2_192s, 5),
+        ("SLH-DSA-SHA2-256s", "RustCrypto slh-dsa 0.2.0", &s256, rc_sha2_256s, 5),
+        ("SLH-DSA-SHA2-256s", "fips205 0.5.0", &s256, f_sha2_256s, 5),
     ];
     let mut checked = 0;
     for (name, lib, vs, f, _) in &schemes {
@@ -281,11 +299,64 @@ fn extra(dir: &str) {
     println!("  ]\n}}");
 }
 
+/// All twelve FIPS 205 parameter sets, two Rust libraries, against ECRECOVER.
+fn slh(dir: &str) {
+    let sets: Vec<(&str, &str, usize, fn(&V) -> bool, fn(&V) -> bool)> = vec![
+        ("SLH-DSA-SHA2-128s", "slhdsa_sha2_128s_32.rsp", 7856, rc_sha2_128s, f_sha2_128s),
+        ("SLH-DSA-SHA2-128f", "slhdsa_sha2_128f_32.rsp", 17088, rc_sha2_128f, f_sha2_128f),
+        ("SLH-DSA-SHA2-192s", "slhdsa_sha2_192s_32.rsp", 16224, rc_sha2_192s, f_sha2_192s),
+        ("SLH-DSA-SHA2-192f", "slhdsa_sha2_192f_32.rsp", 35664, rc_sha2_192f, f_sha2_192f),
+        ("SLH-DSA-SHA2-256s", "slhdsa_sha2_256s_32.rsp", 29792, rc_sha2_256s, f_sha2_256s),
+        ("SLH-DSA-SHA2-256f", "slhdsa_sha2_256f_32.rsp", 49856, rc_sha2_256f, f_sha2_256f),
+        ("SLH-DSA-SHAKE-128s", "slhdsa_shake_128s_32.rsp", 7856, rc_shake_128s, f_shake_128s),
+        ("SLH-DSA-SHAKE-128f", "slhdsa_shake_128f_32.rsp", 17088, rc_shake_128f, f_shake_128f),
+        ("SLH-DSA-SHAKE-192s", "slhdsa_shake_192s_32.rsp", 16224, rc_shake_192s, f_shake_192s),
+        ("SLH-DSA-SHAKE-192f", "slhdsa_shake_192f_32.rsp", 35664, rc_shake_192f, f_shake_192f),
+        ("SLH-DSA-SHAKE-256s", "slhdsa_shake_256s_32.rsp", 29792, rc_shake_256s, f_shake_256s),
+        ("SLH-DSA-SHAKE-256f", "slhdsa_shake_256f_32.rsp", 49856, rc_shake_256f, f_shake_256f),
+    ];
+    let loaded: Vec<Vec<V>> = sets.iter().map(|(_, file, sig_len, _, _)| load(&format!("{dir}/{file}"), *sig_len)).collect();
+    let mut checked = 0;
+    for ((name, _, _, a, b), vs) in sets.iter().zip(&loaded) {
+        assert!(vs.len() >= 10, "{name}: vectors missing");
+        for v in vs {
+            let mut bad = V { msg: v.msg.clone(), sig: v.sig.clone(), pk: v.pk.clone() };
+            bad.msg[0] ^= 1;
+            let mut bad_sig = V { msg: v.msg.clone(), sig: v.sig.clone(), pk: v.pk.clone() };
+            let last = bad_sig.sig.len() - 1;
+            bad_sig.sig[last] ^= 1;
+            for f in [a, b] {
+                assert!(f(v), "{name}: vector rejected");
+                assert!(!f(&bad) && !f(&bad_sig), "{name}: tampered vector accepted");
+            }
+            checked += 1;
+        }
+    }
+    let ec = gen_ec(100);
+    assert!(ec.iter().all(|e| ec_c(e) && ec_k256(e)));
+    let rounds = 15;
+    let t_c = bench(&ec, ec_c, rounds, 20);
+    println!("{{\n  \"mode\": \"slh\", \"stack\": \"rust\", \"arch\": \"{}\", \"os\": \"{}\",", std::env::consts::ARCH, std::env::consts::OS);
+    println!("  \"ecrecover_libsecp256k1_ns\": {t_c:.0}, \"vectors_checked_per_lib\": {checked},\n  \"results\": [");
+    let n = sets.len();
+    for (i, ((name, _, _, a, b), vs)) in sets.iter().zip(&loaded).enumerate() {
+        for (j, (lib, f)) in [("RustCrypto slh-dsa 0.2.0", a), ("fips205 0.5.0", b)].into_iter().enumerate() {
+            let t = bench(vs, *f, rounds, 5);
+            println!(
+                "    {{\"scheme\": \"{name}\", \"lib\": \"{lib}\", \"vectors\": {}, \"verify_ns\": {t:.0}, \"gas_vs_libsecp\": {:.0}}}{}",
+                vs.len(), 3000.0 * t / t_c, if i + 1 == n && j == 1 { "" } else { "," }
+            );
+        }
+    }
+    println!("  ]\n}}");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or("../vectors".into());
     match std::env::args().nth(2).as_deref() {
         Some("gen") => return gen(&dir),
         Some("extra") => return extra(&dir),
+        Some("slh") => return slh(&dir),
         _ => {}
     }
     let v65 = load(&format!("{dir}/mldsa65_32.rsp"), 3309);

@@ -1,0 +1,30 @@
+{
+  "mode": "slh", "stack": "rust", "arch": "aarch64", "os": "macos",
+  "ecrecover_libsecp256k1_ns": 15344, "vectors_checked_per_lib": 180,
+  "results": [
+    {"scheme": "SLH-DSA-SHA2-128s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 54742, "gas_vs_libsecp": 10703},
+    {"scheme": "SLH-DSA-SHA2-128s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 496567, "gas_vs_libsecp": 97090},
+    {"scheme": "SLH-DSA-SHA2-128f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 157823, "gas_vs_libsecp": 30858},
+    {"scheme": "SLH-DSA-SHA2-128f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 1433202, "gas_vs_libsecp": 280223},
+    {"scheme": "SLH-DSA-SHA2-192s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 102765, "gas_vs_libsecp": 20093},
+    {"scheme": "SLH-DSA-SHA2-192s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 737240, "gas_vs_libsecp": 144147},
+    {"scheme": "SLH-DSA-SHA2-192f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 272892, "gas_vs_libsecp": 53356},
+    {"scheme": "SLH-DSA-SHA2-192f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 2120244, "gas_vs_libsecp": 414555},
+    {"scheme": "SLH-DSA-SHA2-256s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 145510, "gas_vs_libsecp": 28450},
+    {"scheme": "SLH-DSA-SHA2-256s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 1112922, "gas_vs_libsecp": 217601},
+    {"scheme": "SLH-DSA-SHA2-256f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 292966, "gas_vs_libsecp": 57281},
+    {"scheme": "SLH-DSA-SHA2-256f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 2401862, "gas_vs_libsecp": 469617},
+    {"scheme": "SLH-DSA-SHAKE-128s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 300612, "gas_vs_libsecp": 58776},
+    {"scheme": "SLH-DSA-SHAKE-128s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 667982, "gas_vs_libsecp": 130605},
+    {"scheme": "SLH-DSA-SHAKE-128f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 821066, "gas_vs_libsecp": 160537},
+    {"scheme": "SLH-DSA-SHAKE-128f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 1873740, "gas_vs_libsecp": 366358},
+    {"scheme": "SLH-DSA-SHAKE-192s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 429025, "gas_vs_libsecp": 83884},
+    {"scheme": "SLH-DSA-SHAKE-192s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 963327, "gas_vs_libsecp": 188352},
+    {"scheme": "SLH-DSA-SHAKE-192f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 1242548, "gas_vs_libsecp": 242946},
+    {"scheme": "SLH-DSA-SHAKE-192f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 2748236, "gas_vs_libsecp": 537341},
+    {"scheme": "SLH-DSA-SHAKE-256s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 20, "verify_ns": 600858, "gas_vs_libsecp": 117481},
+    {"scheme": "SLH-DSA-SHAKE-256s", "lib": "fips205 0.5.0", "vectors": 20, "verify_ns": 1390518, "gas_vs_libsecp": 271877},
+    {"scheme": "SLH-DSA-SHAKE-256f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 10, "verify_ns": 1238742, "gas_vs_libsecp": 242202},
+    {"scheme": "SLH-DSA-SHAKE-256f", "lib": "fips205 0.5.0", "vectors": 10, "verify_ns": 2927298, "gas_vs_libsecp": 572352}
+  ]
+}

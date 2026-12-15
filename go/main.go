@@ -25,6 +25,7 @@ import (
 	decdsa "github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
 	"golang.org/x/crypto/sha3"
 
+	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 	gethsecp "github.com/ethereum/go-ethereum/crypto/secp256k1"
 )
 
@@ -234,8 +235,17 @@ func main() {
 		sigLen     int
 	}{
 		{"SLH-DSA-SHA2-128s", "slhdsa_sha2_128s_32.rsp", slhdsa.SHA2_128s, 7856},
+		{"SLH-DSA-SHA2-128f", "slhdsa_sha2_128f_32.rsp", slhdsa.SHA2_128f, 17088},
 		{"SLH-DSA-SHA2-192s", "slhdsa_sha2_192s_32.rsp", slhdsa.SHA2_192s, 16224},
+		{"SLH-DSA-SHA2-192f", "slhdsa_sha2_192f_32.rsp", slhdsa.SHA2_192f, 35664},
 		{"SLH-DSA-SHA2-256s", "slhdsa_sha2_256s_32.rsp", slhdsa.SHA2_256s, 29792},
+		{"SLH-DSA-SHA2-256f", "slhdsa_sha2_256f_32.rsp", slhdsa.SHA2_256f, 49856},
+		{"SLH-DSA-SHAKE-128s", "slhdsa_shake_128s_32.rsp", slhdsa.SHAKE_128s, 7856},
+		{"SLH-DSA-SHAKE-128f", "slhdsa_shake_128f_32.rsp", slhdsa.SHAKE_128f, 17088},
+		{"SLH-DSA-SHAKE-192s", "slhdsa_shake_192s_32.rsp", slhdsa.SHAKE_192s, 16224},
+		{"SLH-DSA-SHAKE-192f", "slhdsa_shake_192f_32.rsp", slhdsa.SHAKE_192f, 35664},
+		{"SLH-DSA-SHAKE-256s", "slhdsa_shake_256s_32.rsp", slhdsa.SHAKE_256s, 29792},
+		{"SLH-DSA-SHAKE-256f", "slhdsa_shake_256f_32.rsp", slhdsa.SHAKE_256f, 49856},
 	} {
 		if vs := loadOpt(dir+"/"+x.file, x.sigLen); vs != nil {
 			schemes = append(schemes, scheme{x.name, circlVersion, vs, slhVerify(x.id), 3})
@@ -278,8 +288,21 @@ func main() {
 			"gas_vs_cgo": 3000 * t / tCgo, "gas_vs_purego": 3000 * t / tPure,
 		})
 	}
+	// One Keccak-f[1600] permutation as clients run it (go-ethereum Keccak256 on a
+	// 100-byte input). EIP-8141 prices its leanSPHINCS verifier as 830 of these;
+	// this is a proxy for that work, not a leanSPHINCS implementation.
+	kin := make([][]byte, 100)
+	for i := range kin {
+		kin[i] = make([]byte, 100)
+		kin[i][0] = byte(i)
+	}
+	var sink byte
+	tKeccak := bench(100, func(i int) bool { sink ^= gethcrypto.Keccak256(kin[i])[0]; return true }, rounds, 200)
+	_ = sink
 	out := map[string]any{
-		"stack": "go", "goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
+		"keccak256_one_permutation_ns":       tKeccak,
+		"keccak_830_permutations_gas_vs_cgo": 3000 * 830 * tKeccak / tCgo,
+		"stack":                              "go", "goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
 		"ecrecover_cgo_ns":          tCgo,
 		"ecrecover_purego_ns":       tPure,
 		"results":                   res,
