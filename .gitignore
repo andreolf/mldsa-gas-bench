@@ -1,5 +1,5 @@
 target/
 bench
 bench_purego
-REPLY-DRAFT.md
+REPLY-DRAFT*.md
 .DS_Store
