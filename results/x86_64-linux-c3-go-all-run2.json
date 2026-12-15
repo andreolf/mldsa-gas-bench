@@ -1,0 +1,158 @@
+{
+  "ecrecover_cgo_ns": 40284.63,
+  "ecrecover_purego_ns": 190538.941,
+  "go": "go1.27.4",
+  "goarch": "amd64",
+  "goos": "linux",
+  "keccak256_one_permutation_ns": 406.2229,
+  "keccak_830_permutations_gas_vs_cgo": 25108.708234381204,
+  "results": [
+    {
+      "gas_vs_cgo": 7741.195066207633,
+      "gas_vs_purego": 1636.679501645808,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "ML-DSA-65",
+      "vectors": 100,
+      "verify_ns": 103950.393
+    },
+    {
+      "gas_vs_cgo": 12613.801914030239,
+      "gas_vs_purego": 2666.8687268499093,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "ML-DSA-87",
+      "vectors": 100,
+      "verify_ns": 169380.781
+    },
+    {
+      "gas_vs_cgo": 14382.476070898505,
+      "gas_vs_purego": 3040.8100515264227,
+      "lib": "Go crypto/mldsa (go1.27.4)",
+      "scheme": "ML-DSA-65",
+      "vectors": 100,
+      "verify_ns": 193130.909
+    },
+    {
+      "gas_vs_cgo": 23316.384313322476,
+      "gas_vs_purego": 4929.658525812842,
+      "lib": "Go crypto/mldsa (go1.27.4)",
+      "scheme": "ML-DSA-87",
+      "vectors": 100,
+      "verify_ns": 313097.305
+    },
+    {
+      "gas_vs_cgo": 4705.630087703425,
+      "gas_vs_purego": 994.8862211845715,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "ML-DSA-44",
+      "vectors": 100,
+      "verify_ns": 63188.189
+    },
+    {
+      "gas_vs_cgo": 9077.55061918156,
+      "gas_vs_purego": 1919.2180143375522,
+      "lib": "Go crypto/mldsa (go1.27.4)",
+      "scheme": "ML-DSA-44",
+      "vectors": 100,
+      "verify_ns": 121895.256
+    },
+    {
+      "gas_vs_cgo": 25345.486603699726,
+      "gas_vs_purego": 5358.660778953316,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-128s",
+      "vectors": 20,
+      "verify_ns": 340344.51666666666
+    },
+    {
+      "gas_vs_cgo": 73428.08411049077,
+      "gas_vs_purego": 15524.507402400228,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-128f",
+      "vectors": 10,
+      "verify_ns": 986007.7333333333
+    },
+    {
+      "gas_vs_cgo": 47411.7212942008,
+      "gas_vs_purego": 10024.006851176948,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-192s",
+      "vectors": 20,
+      "verify_ns": 636654.55
+    },
+    {
+      "gas_vs_cgo": 124088.79763820594,
+      "gas_vs_purego": 26235.431317947758,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-192f",
+      "vectors": 10,
+      "verify_ns": 1666290.4333333333
+    },
+    {
+      "gas_vs_cgo": 64397.7591453614,
+      "gas_vs_purego": 13615.274055711268,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-256s",
+      "vectors": 20,
+      "verify_ns": 864746.6333333333
+    },
+    {
+      "gas_vs_cgo": 119221.30350955192,
+      "gas_vs_purego": 25206.323047633607,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-256f",
+      "vectors": 10,
+      "verify_ns": 1600928.7
+    },
+    {
+      "gas_vs_cgo": 70445.66128570624,
+      "gas_vs_purego": 14893.949683492783,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-128s",
+      "vectors": 20,
+      "verify_ns": 945959.1333333333
+    },
+    {
+      "gas_vs_cgo": 200990.5614126281,
+      "gas_vs_purego": 42494.36024733653,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-128f",
+      "vectors": 10,
+      "verify_ns": 2698943.466666667
+    },
+    {
+      "gas_vs_cgo": 101507.78845430627,
+      "gas_vs_purego": 21461.249225689775,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-192s",
+      "vectors": 20,
+      "verify_ns": 1363067.9
+    },
+    {
+      "gas_vs_cgo": 293999.6420471033,
+      "gas_vs_purego": 62158.77309825082,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-192f",
+      "vectors": 10,
+      "verify_ns": 3947888.933333333
+    },
+    {
+      "gas_vs_cgo": 142727.17162848462,
+      "gas_vs_purego": 30176.04312180994,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-256s",
+      "vectors": 20,
+      "verify_ns": 1916570.4333333333
+    },
+    {
+      "gas_vs_cgo": 290284.56014117546,
+      "gas_vs_purego": 61373.31318536089,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-256f",
+      "vectors": 10,
+      "verify_ns": 3898002.033333333
+    }
+  ],
+  "stack": "go",
+  "tampered_vectors_rejected": 780,
+  "vectors_verified": 780
+}
