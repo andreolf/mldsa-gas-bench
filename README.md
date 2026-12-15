@@ -61,6 +61,25 @@ Not measured: in-client precompile calls (these are library-level timings), any 
 - [x] Wrong-length question: checked 2026-12-14 (thread at 19 posts). Not settled. Posts #18 (siriusthemaster) and #19 (pipavlo82) both ask the authors whether a wrong-length input should fail or return 0. It does not touch this benchmark: all timed inputs have the exact lengths, and the length check in this harness is in our wrapper, not in the libraries, so the reply does not comment on it.
 - Thread check 2026-12-14: nobody has posted gas timings. Post #15 says "independent gas benchmarking remain[s] outside this review" and #19 says "No cross-client or gas calibration claim" (both pipavlo82).
 
+## Follow-up: paired timings (2026-12-14)
+
+Asked for in the EIP-8051 thread (post #21). `./bench ../vectors paired` in `go/` times ECRECOVER (C libsecp256k1), 100 valid verifications and 100 tampered ones back to back in every round, 200 rounds, and keeps every round's timings. Tampered means one message bit flipped: full-length signature, fails at the final challenge comparison.
+
+Apple M5 Max, two runs per build, implied gas vs libsecp256k1:
+
+| Go library | ML-DSA-65, median | ML-DSA-87, median | Rounds over 27,000 |
+|---|---|---|---|
+| circl v1.6.1 | 15,600–15,800 | 26,000–26,300 | 22 and 8 of 200 |
+| circl v1.6.5, default build (arm64 assembly) | ~15,300 | 25,400–25,600 | 10 and 9 of 200 |
+| circl v1.6.5, `purego` | 15,800–15,900 | 26,200–26,300 | 16 and 24 of 200 |
+| Go `crypto/mldsa` (Go 1.27.4), default build | ~15,500 | 24,700–24,800 | 4 and 12 of 200 |
+
+- Tampered signatures cost within 1% of valid ones (slightly less).
+- Go `crypto/mldsa` built with `-tags purego` is slower: about 18,400 / 30,100. No client ships that build.
+- The machine was under load during these runs (load average 8 to 12). Medians of the two runs agree within 2%.
+- The module now needs Go 1.27 (`crypto/mldsa`) and pins circl v1.6.5. The v1.6.1 files (`*circl161*`) came from the same code with the SLH-DSA lines removed and circl pinned to v1.6.1.
+- Not measured: x86-64, any arm64 server, Rust libraries in paired mode.
+
 ## Reproduce
 
 Needs Go, Rust and a C compiler.

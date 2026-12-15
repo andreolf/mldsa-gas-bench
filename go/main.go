@@ -15,8 +15,12 @@ import (
 	"strings"
 	"time"
 
+	"crypto/mldsa"
+
+	"github.com/cloudflare/circl/sign/mldsa/mldsa44"
 	"github.com/cloudflare/circl/sign/mldsa/mldsa65"
 	"github.com/cloudflare/circl/sign/mldsa/mldsa87"
+	"github.com/cloudflare/circl/sign/slhdsa"
 	dsecp "github.com/decred/dcrd/dcrec/secp256k1/v4"
 	decdsa "github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
 	"golang.org/x/crypto/sha3"
@@ -77,6 +81,57 @@ func verify87(v vec) bool {
 	copy(b[:], v.pk)
 	pk.Unpack(&b)
 	return mldsa87.Verify(&pk, v.msg, nil, v.sig)
+}
+
+func verify44(v vec) bool {
+	var pk mldsa44.PublicKey
+	if len(v.pk) != mldsa44.PublicKeySize || len(v.sig) != mldsa44.SignatureSize {
+		return false
+	}
+	var b [mldsa44.PublicKeySize]byte
+	copy(b[:], v.pk)
+	pk.Unpack(&b)
+	return mldsa44.Verify(&pk, v.msg, nil, v.sig)
+}
+
+// Go standard library ML-DSA (crypto/mldsa, Go 1.26+): decode the key, verify
+// with an empty context.
+func stdVerify(p mldsa.Parameters) func(vec) bool {
+	return func(v vec) bool {
+		pk, err := mldsa.NewPublicKey(p, v.pk)
+		if err != nil {
+			return false
+		}
+		return mldsa.Verify(pk, v.msg, v.sig, nil) == nil
+	}
+}
+
+// circl SLH-DSA: decode the key, verify the pure (not pre-hashed) message with
+// an empty context.
+func slhVerify(id slhdsa.ID) func(vec) bool {
+	return func(v vec) bool {
+		pk := slhdsa.PublicKey{ID: id}
+		if pk.UnmarshalBinary(v.pk) != nil {
+			return false
+		}
+		return slhdsa.Verify(&pk, slhdsa.NewMessage(v.msg), v.sig, nil)
+	}
+}
+
+// loadOpt returns nil when the vector file is absent, so the extra schemes are
+// skipped on a checkout without generated vectors.
+func loadOpt(path string, sigLen int) []vec {
+	if _, err := os.Stat(path); err != nil {
+		return nil
+	}
+	return load(path, sigLen)
+}
+
+type scheme struct {
+	name, lib string
+	vecs      []vec
+	verify    func(vec) bool
+	reps      int
 }
 
 type ecvec struct {
@@ -148,6 +203,8 @@ func bench(n int, f func(i int) bool, rounds, reps int) float64 {
 	return res[len(res)/2]
 }
 
+const circlVersion = "cloudflare/circl v1.6.5"
+
 func main() {
 	dir := "../vectors"
 	if len(os.Args) > 1 {
@@ -158,17 +215,45 @@ func main() {
 	if len(v65) != 100 || len(v87) != 100 {
 		panic("expected 100 vectors per file")
 	}
-	// Correctness first: all vectors verify, and a flipped bit is rejected.
-	for i := range v65 {
-		if !verify65(v65[i]) || !verify87(v87[i]) {
-			panic(fmt.Sprintf("vector %d failed", i))
+	std := "Go crypto/mldsa (" + runtime.Version() + ")"
+	schemes := []scheme{
+		{"ML-DSA-65", circlVersion, v65, verify65, 10},
+		{"ML-DSA-87", circlVersion, v87, verify87, 10},
+		{"ML-DSA-65", std, v65, stdVerify(mldsa.MLDSA65()), 10},
+		{"ML-DSA-87", std, v87, stdVerify(mldsa.MLDSA87()), 10},
+	}
+	// Generated vectors (see vectors/README.md); skipped when absent.
+	if v44 := loadOpt(dir+"/mldsa44_32.rsp", mldsa44.SignatureSize); v44 != nil {
+		schemes = append(schemes,
+			scheme{"ML-DSA-44", circlVersion, v44, verify44, 10},
+			scheme{"ML-DSA-44", std, v44, stdVerify(mldsa.MLDSA44()), 10})
+	}
+	for _, x := range []struct {
+		name, file string
+		id         slhdsa.ID
+		sigLen     int
+	}{
+		{"SLH-DSA-SHA2-128s", "slhdsa_sha2_128s_32.rsp", slhdsa.SHA2_128s, 7856},
+		{"SLH-DSA-SHA2-192s", "slhdsa_sha2_192s_32.rsp", slhdsa.SHA2_192s, 16224},
+		{"SLH-DSA-SHA2-256s", "slhdsa_sha2_256s_32.rsp", slhdsa.SHA2_256s, 29792},
+	} {
+		if vs := loadOpt(dir+"/"+x.file, x.sigLen); vs != nil {
+			schemes = append(schemes, scheme{x.name, circlVersion, vs, slhVerify(x.id), 3})
 		}
-		bad := vec{append([]byte{}, v65[i].msg...), v65[i].sig, v65[i].pk}
-		bad.msg[0] ^= 1
-		bad87 := vec{append([]byte{}, v87[i].msg...), v87[i].sig, v87[i].pk}
-		bad87.msg[0] ^= 1
-		if verify65(bad) || verify87(bad87) {
-			panic("tampered vector accepted")
+	}
+	// Correctness first: every vector verifies, and a flipped message bit is rejected.
+	checked := 0
+	for _, sc := range schemes {
+		for i, v := range sc.vecs {
+			if !sc.verify(v) {
+				panic(fmt.Sprintf("%s %s: vector %d failed", sc.name, sc.lib, i))
+			}
+			bad := vec{append([]byte{}, v.msg...), v.sig, v.pk}
+			bad.msg[0] ^= 1
+			if sc.verify(bad) {
+				panic(fmt.Sprintf("%s %s: tampered vector %d accepted", sc.name, sc.lib, i))
+			}
+			checked++
 		}
 	}
 	ec := genEC(100)
@@ -177,24 +262,29 @@ func main() {
 			panic("ecrecover self-check failed")
 		}
 	}
+	if len(os.Args) > 2 && os.Args[2] == "paired" {
+		paired(schemes, ec, 200)
+		return
+	}
 	const rounds = 15
 	tCgo := bench(100, func(i int) bool { return ecrecoverCgo(&ec[i]) }, rounds, 20)
 	tPure := bench(100, func(i int) bool { return ecrecoverPureGo(&ec[i]) }, rounds, 10)
-	t65 := bench(100, func(i int) bool { return verify65(v65[i]) }, rounds, 10)
-	t87 := bench(100, func(i int) bool { return verify87(v87[i]) }, rounds, 10)
+	var res []map[string]any
+	for _, sc := range schemes {
+		sc := sc
+		t := bench(len(sc.vecs), func(i int) bool { return sc.verify(sc.vecs[i]) }, rounds, sc.reps)
+		res = append(res, map[string]any{
+			"scheme": sc.name, "lib": sc.lib, "vectors": len(sc.vecs), "verify_ns": t,
+			"gas_vs_cgo": 3000 * t / tCgo, "gas_vs_purego": 3000 * t / tPure,
+		})
+	}
 	out := map[string]any{
 		"stack": "go", "goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
-		"mldsa_lib":            "cloudflare/circl v1.6.1",
-		"ecrecover_cgo_ns":     tCgo,
-		"ecrecover_purego_ns":  tPure,
-		"mldsa65_verify_ns":    t65,
-		"mldsa87_verify_ns":    t87,
-		"gas65_vs_cgo":         3000 * t65 / tCgo,
-		"gas87_vs_cgo":         3000 * t87 / tCgo,
-		"gas65_vs_purego":      3000 * t65 / tPure,
-		"gas87_vs_purego":      3000 * t87 / tPure,
-		"vectors_verified":     200,
-		"tampered_rejected":    200,
+		"ecrecover_cgo_ns":          tCgo,
+		"ecrecover_purego_ns":       tPure,
+		"results":                   res,
+		"vectors_verified":          checked,
+		"tampered_vectors_rejected": checked,
 	}
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Println(string(b))
