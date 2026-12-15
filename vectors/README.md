@@ -12,3 +12,10 @@ signers, 32-byte messages, empty context, pure (not pre-hashed) signing. They ar
 used after every other library in the harness has accepted them and rejected a tampered
 copy. Same layout as the files above: the signature is the first 2420 (ML-DSA-44) or 7856 / 16224 / 29792 ("s" sets) or 17088 / 35664 / 49856
 ("f" sets) bytes of `sm`.
+
+## Worst-case SLH-DSA vectors (`*_worst.rsp`)
+
+Invalid signatures, built by `analysis/slh_worstcase.py ../vectors 24 5` from the
+first five vectors of each valid set (same keys and messages). Every verifier
+must reject them. `hash_calls` is the number of hash calls a FIPS 205 verifier
+makes on that signature. Generation is deterministic.

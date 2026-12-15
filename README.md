@@ -200,3 +200,62 @@ It builds both benchmarks, checks every library against the vectors, and writes 
 Francesco Andreoli ([@francescoswiss](https://x.com/francescoswiss)). I work at MetaMask (Consensys). This is my own measurement, not a company position.
 
 The test vectors in `vectors/` are copied unchanged from ethereum/EIPs pull request #12883.
+
+## SLH-DSA worst case: invalid signatures built to maximise work (2026-12-15)
+
+The SLH-DSA figures above are medians over valid signatures. Verification cost
+varies with the WOTS+ chain lengths, and a verifier only compares against the
+public key root at the very end, so an invalid signature can be built to cost
+more than any honest one. bernalli gave the bound in
+[the discussion](https://ethresear.ch/t/26443/2): at most 510 / 750 / 990 chain
+steps per layer for n = 16 / 24 / 32, against about half that on random input.
+
+`analysis/slh_worstcase.py` builds such signatures. Starting from a valid
+vector it replaces one n-byte node per layer (the top authentication node of
+the last FORS tree and of every XMSS tree but the last), each chosen as the
+best of 2^24 candidates. That is 2^24 hash calls of offline work per layer.
+The output is in `vectors/*_worst.rsp`, five per parameter set. Every one is
+rejected by RustCrypto slh-dsa, fips205 and the counting verifier, and the
+counted hash calls equal the predicted number.
+
+`mldsabench <vectors> slh-worst` times them next to the valid vectors they were
+built from. Gas is 3000 x t / t(ECRECOVER) on the same machine, RustCrypto
+slh-dsa 0.2.0, with the ratio to the valid vectors in brackets:
+
+| Set | Hash calls, valid median | Built worst case | Ceiling | Apple M5 Max | Sapphire Rapids (SHA-NI) | Skylake (no SHA-NI) |
+|---|---|---|---|---|---|---|
+| SHA2-128s | 2,130 | 3,090 (1.45x) | 3,825 (1.80x) | ~15,500 (1.46x) | ~21,600 (1.44x) | ~75,000 (1.45x) |
+| SHA2-128f | 6,173 | 9,233 (1.50x) | 11,543 (1.87x) | ~47,000 (1.50x) | ~64,200 (1.48x) | ~223,000 (1.48x) |
+| SHA2-192s | 3,073 | 4,273 (1.39x) | 5,578 (1.82x) | ~26,500 (1.29x) | ~36,400 (1.31x) | ~102,000 (1.39x) |
+| SHA2-192f | 8,923 | 12,808 (1.44x) | 16,888 (1.89x) | ~73,800 (1.37x) | ~98,900 (1.39x) | ~306,000 (1.41x) |
+| SHA2-256s | 4,470 | 6,015 (1.35x) | 8,325 (1.86x) | ~36,900 (1.30x) | ~51,400 (1.28x) | ~146,000 (1.35x) |
+| SHA2-256f | 8,973 | 12,348 (1.38x) | 17,268 (1.92x) | ~72,000 (1.32x) | ~99,500 (1.32x) | ~305,000 (1.38x) |
+| SHAKE-128s | 2,159 | 3,089 (1.43x) | 3,824 (1.77x) | ~76,300 (1.46x) | ~86,700 (1.46x) | ~65,900 (1.46x) |
+| SHAKE-128f | 6,201 | 9,246 (1.49x) | 11,541 (1.86x) | ~235,000 (1.48x) | ~258,000 (1.48x) | ~197,000 (1.47x) |
+| SHAKE-192s | 3,102 | 4,257 (1.37x) | 5,577 (1.80x) | ~110,000 (1.37x) | ~121,000 (1.35x) | ~91,600 (1.35x) |
+| SHAKE-192f | 9,057 | 12,732 (1.41x) | 16,887 (1.86x) | ~321,000 (1.39x) | ~360,000 (1.40x) | ~281,000 (1.43x) |
+| SHAKE-256s | 4,469 | 5,999 (1.34x) | 8,324 (1.86x) | ~152,000 (1.33x) | ~170,000 (1.34x) | ~129,000 (1.33x) |
+| SHAKE-256f | 8,912 | 12,362 (1.39x) | 17,267 (1.94x) | ~311,000 (1.38x) | ~350,000 (1.38x) | ~266,000 (1.38x) |
+
+Readings:
+
+- With 2^24 work per layer an attacker reaches 1.34 to 1.50 times the median
+  hash calls. The rest of the way to the ceiling needs exponentially more work.
+- Time follows hash calls closely for the 128 sets and for all SHAKE sets, so
+  scaling a median by the ceiling ratio is a fair upper bound there. For
+  SHA2-128s that gives about 19,000 / 27,000 / 93,000 gas on the three machines.
+- For SHA2-192 and SHA2-256 on CPUs with SHA-2 instructions, time grows less
+  than calls (1.29 to 1.31 against 1.39 for 192s). The extra calls are all F,
+  which is SHA-256 in those sets, while H and T use SHA-512. Scaling by call
+  count overstates their worst case on those machines.
+
+Limits: the ceiling itself is not measured, only extrapolated. Five signatures
+per set. Machines as in the section above (Sapphire Rapids and Skylake are
+4-vCPU cloud VMs, run from a copy of this tree, Rust 1.100.1). Two runs per
+machine agree within 2% on x86, apart from SHAKE-192f on Skylake (6%). On the
+M5 Max three runs were needed: SHAKE-128f and SHAKE-192s differed by 10 to 15%
+in run 2, so the table uses the median of three and all three files are kept.
+RustCrypto slh-dsa only in the table; fips205 is in the result files.
+
+Correction to a figure posted in the discussion: the ceiling for SHA2-128f is
+11,543 hash calls, not 11,542 (its message hash takes three calls, not two).

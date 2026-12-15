@@ -1,0 +1,277 @@
+{
+ "what": "hash work per SLH-DSA verification of ground invalid signatures (vectors/*_worst.rsp)",
+ "results": [
+  {
+   "scheme": "SLH-DSA-SHA2-128s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 3075,
+    "median": 3090,
+    "max": 3105
+   },
+   "ceiling_hash_calls": 3825,
+   "steps_per_layer_max_possible": 510,
+   "steps_per_layer_reached": {
+    "min": 390,
+    "max": 420
+   },
+   "compressions_max": {
+    "sha256": 6276
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 3173
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-128f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 9203,
+    "median": 9233,
+    "max": 9263
+   },
+   "ceiling_hash_calls": 11543,
+   "steps_per_layer_max_possible": 510,
+   "steps_per_layer_reached": {
+    "min": 390,
+    "max": 420
+   },
+   "compressions_max": {
+    "sha256": 18732
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 9472
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-192s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 4228,
+    "median": 4273,
+    "max": 4288
+   },
+   "ceiling_hash_calls": 5578,
+   "steps_per_layer_max_possible": 750,
+   "steps_per_layer_reached": {
+    "min": 555,
+    "max": 585
+   },
+   "compressions_max": {
+    "sha256": 7954,
+    "sha512": 687
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 3977,
+    "sha512": 378
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-192f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 12718,
+    "median": 12808,
+    "max": 12823
+   },
+   "ceiling_hash_calls": 16888,
+   "steps_per_layer_max_possible": 750,
+   "steps_per_layer_reached": {
+    "min": 555,
+    "max": 585
+   },
+   "compressions_max": {
+    "sha256": 24936,
+    "sha512": 913
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 12468,
+    "sha512": 560
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-256s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 5985,
+    "median": 6015,
+    "max": 6030
+   },
+   "ceiling_hash_calls": 8325,
+   "steps_per_layer_max_possible": 990,
+   "steps_per_layer_reached": {
+    "min": 690,
+    "max": 720
+   },
+   "compressions_max": {
+    "sha256": 11294,
+    "sha512": 907
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 5647,
+    "sha512": 526
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHA2-256f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 12303,
+    "median": 12348,
+    "max": 12438
+   },
+   "ceiling_hash_calls": 17268,
+   "steps_per_layer_max_possible": 990,
+   "steps_per_layer_reached": {
+    "min": 690,
+    "max": 735
+   },
+   "compressions_max": {
+    "sha256": 24070,
+    "sha512": 1104
+   },
+   "compressions_seed_block_cached_max": {
+    "sha256": 12035,
+    "sha512": 703
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-128s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 3074,
+    "median": 3089,
+    "max": 3104
+   },
+   "ceiling_hash_calls": 3824,
+   "steps_per_layer_max_possible": 510,
+   "steps_per_layer_reached": {
+    "min": 390,
+    "max": 420
+   },
+   "compressions_max": {
+    "keccak_f1600": 3134
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 3134
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-128f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 9201,
+    "median": 9246,
+    "max": 9261
+   },
+   "ceiling_hash_calls": 11541,
+   "steps_per_layer_max_possible": 510,
+   "steps_per_layer_reached": {
+    "min": 390,
+    "max": 420
+   },
+   "compressions_max": {
+    "keccak_f1600": 9353
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 9353
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-192s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 4242,
+    "median": 4257,
+    "max": 4272
+   },
+   "ceiling_hash_calls": 5577,
+   "steps_per_layer_max_possible": 750,
+   "steps_per_layer_reached": {
+    "min": 555,
+    "max": 585
+   },
+   "compressions_max": {
+    "keccak_f1600": 4338
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 4338
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-192f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 12717,
+    "median": 12732,
+    "max": 12747
+   },
+   "ceiling_hash_calls": 16887,
+   "steps_per_layer_max_possible": 750,
+   "steps_per_layer_reached": {
+    "min": 555,
+    "max": 585
+   },
+   "compressions_max": {
+    "keccak_f1600": 12951
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 12951
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-256s",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 5969,
+    "median": 5999,
+    "max": 6029
+   },
+   "ceiling_hash_calls": 8324,
+   "steps_per_layer_max_possible": 990,
+   "steps_per_layer_reached": {
+    "min": 690,
+    "max": 720
+   },
+   "compressions_max": {
+    "keccak_f1600": 6162
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 6162
+   }
+  },
+  {
+   "scheme": "SLH-DSA-SHAKE-256f",
+   "vectors": 5,
+   "grind_bits_per_layer": 24,
+   "hash_calls": {
+    "min": 12347,
+    "median": 12362,
+    "max": 12407
+   },
+   "ceiling_hash_calls": 17267,
+   "steps_per_layer_max_possible": 990,
+   "steps_per_layer_reached": {
+    "min": 690,
+    "max": 720
+   },
+   "compressions_max": {
+    "keccak_f1600": 12687
+   },
+   "compressions_seed_block_cached_max": {
+    "keccak_f1600": 12687
+   }
+  }
+ ]
+}
