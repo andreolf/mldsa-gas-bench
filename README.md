@@ -80,6 +80,26 @@ Apple M5 Max, two runs per build, implied gas vs libsecp256k1:
 - The module now needs Go 1.27 (`crypto/mldsa`) and pins circl v1.6.5. The v1.6.1 files (`*circl161*`) came from the same code with the SLH-DSA lines removed and circl pinned to v1.6.1.
 - Not measured: x86-64, any arm64 server, Rust libraries in paired mode.
 
+## Extra schemes: ML-DSA-44 and SLH-DSA (2026-12-14)
+
+For EIP-8355 (ML-DSA-44/65/87 at 6,500 / 9,000 / 13,500 base gas) and the SLH-DSA precompile drafts. Apple M5 Max only, two runs, implied gas vs libsecp256k1 ECRECOVER (about 15 µs), same method as above. Vectors are generated (see `vectors/README.md`).
+
+| Library | ML-DSA-44 | SLH-DSA-SHA2-128s | SLH-DSA-SHA2-192s | SLH-DSA-SHA2-256s |
+|---|---|---|---|---|
+| libcrux-ml-dsa 0.0.13 (NEON) | ~3,700 | | | |
+| libcrux-ml-dsa 0.0.13 (portable) | ~4,600 | | | |
+| RustCrypto ml-dsa 0.1.3 / slh-dsa 0.2.0 | ~7,000 | ~13,300 | ~20,300 | ~29,000 |
+| fips204 0.5.1 / fips205 0.5.0 | ~9,100 | ~97,000 | ~145,000 | ~215,000 |
+| circl v1.6.5 (Go) | ~9,400 | ~21,500 | ~39,600 | ~55,800 |
+| Go `crypto/mldsa` (Go 1.27.4) | ~10,000 | | | |
+
+- Verify time: ML-DSA-44 19 to 52 µs; SLH-DSA-SHA2-128s 67 µs (RustCrypto), 110 µs (circl), 500 µs (fips205).
+- fips205 is 7 to 8 times slower than RustCrypto slh-dsa on this machine. Not investigated; a guess is that it does not use the CPU's SHA-2 instructions.
+- SLH-DSA verification cost depends on the signature (the WOTS+ chain lengths), so 20 vectors give a typical cost, not a worst case.
+- Run-to-run agreement within 4%. The laptop was under load (load average above 10).
+- Not measured: x86-64, any arm64 server, the SHAKE and "f" parameter sets, pre-hash variants, messages longer than 32 bytes.
+- Reproduce: `./rust/target/release/mldsabench vectors extra` and `./bench ../vectors` in `go/`.
+
 ## Reproduce
 
 Needs Go, Rust and a C compiler.
