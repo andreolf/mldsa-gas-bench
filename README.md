@@ -88,17 +88,54 @@ For EIP-8355 (ML-DSA-44/65/87 at 6,500 / 9,000 / 13,500 base gas) and the SLH-DS
 |---|---|---|---|---|
 | libcrux-ml-dsa 0.0.13 (NEON) | ~3,700 | | | |
 | libcrux-ml-dsa 0.0.13 (portable) | ~4,600 | | | |
-| RustCrypto ml-dsa 0.1.3 / slh-dsa 0.2.0 | ~7,000 | ~13,300 | ~20,300 | ~29,000 |
+| RustCrypto ml-dsa 0.1.3 / slh-dsa 0.2.0 | ~7,000 | ~13,300 (high; see the correction in the next section: 10,700–11,000) | ~20,300 | ~29,000 |
 | fips204 0.5.1 / fips205 0.5.0 | ~9,100 | ~97,000 | ~145,000 | ~215,000 |
 | circl v1.6.5 (Go) | ~9,400 | ~21,500 | ~39,600 | ~55,800 |
 | Go `crypto/mldsa` (Go 1.27.4) | ~10,000 | | | |
 
-- Verify time: ML-DSA-44 19 to 52 µs; SLH-DSA-SHA2-128s 67 µs (RustCrypto), 110 µs (circl), 500 µs (fips205).
+- Verify time: ML-DSA-44 19 to 52 µs; SLH-DSA-SHA2-128s 67 µs (RustCrypto; 55 µs on re-measurement), 110 µs (circl), 500 µs (fips205).
 - fips205 is 7 to 8 times slower than RustCrypto slh-dsa on this machine. Not investigated; a guess is that it does not use the CPU's SHA-2 instructions.
 - SLH-DSA verification cost depends on the signature (the WOTS+ chain lengths), so 20 vectors give a typical cost, not a worst case.
 - Run-to-run agreement within 4%. The laptop was under load (load average above 10).
 - Not measured: x86-64, any arm64 server, the SHAKE and "f" parameter sets, pre-hash variants, messages longer than 32 bytes.
 - Reproduce: `./rust/target/release/mldsabench vectors extra` and `./bench ../vectors` in `go/`.
+
+## SLH-DSA, all twelve FIPS 205 parameter sets (2026-12-15)
+
+Question: what would native SLH-DSA verification cost, by two pricing rules? (1) Time against ECRECOVER, as above. (2) The rule EIP-8141 uses for its leanSPHINCS verifier: count the hash compressions and charge each at the EVM's rate for that hash (25.5 gas per Keccak-f permutation there; here also 24 gas per 64-byte SHA-256 block, the SHA-256 precompile's 12 gas per word, and 48 per 128-byte SHA-512 block by the same word rate, which is my assumption since the EVM has no SHA-512).
+
+Apple M5 Max only. Rust: two runs. circl: runs 2 to 4 (run 1 was 5 to 17% higher on several rows and is kept in `results/` but not used). ECRECOVER (C libsecp256k1) 15.2 to 15.5 µs.
+
+| Parameter set | Signature bytes | Hash calls, median (min–max) | RustCrypto slh-dsa, time | RustCrypto slh-dsa, implied gas | circl v1.6.5, implied gas | fips205, implied gas | Per-hash rule gas |
+|---|---|---|---|---|---|---|---|
+| SHA2-128s | 7,856 | 2,130 (1,980–2,220) | 55 µs | 10,700–10,800 | 20,900–21,300 | ~97,100 | 52,800 to 103,800 |
+| SHA2-128f | 17,088 | 6,173 (5,933–6,278) | 158 µs | 30,900–31,100 | 61,300–63,200 | 280,000–282,000 | 153,200 to 301,200 |
+| SHA2-192s | 16,224 | 3,073 (2,893–3,193) | 103 µs | 20,100–20,300 | 38,000–39,400 | 144,000–145,000 | 84,400 to 165,600 |
+| SHA2-192f | 35,664 | 8,923 (8,803–9,328) | 273 µs | 53,400–53,700 | 99,900–102,000 | 415,000–422,000 | 232,500 to 455,100 |
+| SHA2-256s | 29,792 | 4,470 (4,245–4,770) | 146 µs | 28,400–28,800 | 54,500–55,300 | 217,000–218,000 | 123,300 to 239,700 |
+| SHA2-256f | 49,856 | 8,973 (8,718–9,378) | 291 µs | 57,000–57,300 | 101,000–102,000 | 429,000–470,000 | 239,400 to 464,400 |
+| SHAKE-128s | 7,856 | 2,159 (2,009–2,234) | 290 µs | 55,000–58,800 | 106,000–109,000 | 127,000–131,000 | ~55,800 |
+| SHAKE-128f | 17,088 | 6,201 (5,886–6,381) | 808 µs | 156,000–161,000 | 309,000–311,000 | 366,000–372,000 | ~160,500 |
+| SHAKE-192s | 16,224 | 3,102 (2,982–3,237) | 416 µs | 79,400–83,900 | 153,000–155,000 | 187,000–188,000 | ~80,800 |
+| SHAKE-192f | 35,664 | 9,057 (8,742–9,252) | 1210 µs | 232,000–243,000 | 451,000–468,000 | 537,000–541,000 | ~236,200 |
+| SHAKE-256s | 29,792 | 4,469 (4,244–4,604) | 593 µs | 115,000–117,000 | 218,000–227,000 | ~272,000 | ~117,400 |
+| SHAKE-256f | 49,856 | 8,912 (8,672–9,287) | 1203 µs | 230,000–242,000 | 438,000–452,000 | 542,000–572,000 | ~234,400 |
+
+Hash counts come from `analysis/slh_hash_count.py`, a plain FIPS 205 verifier that first accepts every vector and rejects tampered ones, then counts. The two figures in the last column for SHA2 sets are with and without caching the fixed first block (the padded `PK.seed`), which every fast implementation caches.
+
+Readings:
+
+- With SHA-2 instructions in the CPU, SLH-DSA-SHA2 verification is cheap in time: about 10,800 implied gas for 128s, 20,200 for 192s, 28,600 for 256s with the fastest library. For comparison, EIP-8141 charges its leanSPHINCS verifier 21,200.
+- The SHAKE sets cost 4 to 5 times more than the SHA2 sets on this machine (Keccak has no comparable hardware help in these libraries).
+- The two pricing rules agree for Keccak and disagree for SHA-2. For the SHAKE sets, 25.5 gas per permutation lands within 5% of the time-based figure for RustCrypto. For the SHA2 sets, the SHA-256 word rate gives 4 to 10 times the time-based figure.
+- Library choice moves the SHA2 result by 2 times (circl) to 7 to 9 times (fips205, which appears not to use the SHA-2 instructions; not investigated).
+- The "f" sets cost 2 to 3 times the "s" sets to verify and have signatures 1.7 to 2.2 times as large.
+- Verification cost varies by signature: hash calls span about ±7% around the median over these vectors. A precompile price has to cover the maximum, which these 10 to 20 vectors per set do not establish.
+- One Keccak-f permutation through go-ethereum's `Keccak256` took 231 to 258 ns here, which would put 830 permutations (the leanSPHINCS verifier's work per EIP-8141) at 37,000 to 41,000 implied gas by the time rule; RustCrypto's SHAKE rate (about 128 ns per permutation including overhead) would put it near 21,000. This is a proxy from permutation counts, not a leanSPHINCS implementation.
+
+Correction: the SLH-DSA-SHA2-128s figure for RustCrypto in the section above (~13,300, 14 December) was high. Five measurements on 15 December give 10,700 to 11,000. The 192s and 256s figures reproduce.
+
+Not measured: x86-64 (with and without SHA-NI), any arm64 server, a contract verifier's gas (published by others for SHA2-128s, about 760K to 880K, their figure), calldata cost, pre-hash variants, non-empty contexts, worst-case signatures.
 
 ## Reproduce
 
