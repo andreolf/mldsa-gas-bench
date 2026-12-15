@@ -138,6 +138,23 @@ fn bench<T>(items: &[T], f: fn(&T) -> bool, rounds: usize, reps: usize) -> f64 {
     r[rounds / 2]
 }
 
+/// Same as `bench`, for inputs the verifier has to reject.
+fn bench_reject<T>(items: &[T], f: fn(&T) -> bool, rounds: usize, reps: usize) -> f64 {
+    let mut r: Vec<f64> = (0..rounds)
+        .map(|_| {
+            let t = Instant::now();
+            for _ in 0..reps {
+                for it in items {
+                    assert!(!black_box(f(black_box(it))));
+                }
+            }
+            t.elapsed().as_nanos() as f64 / (items.len() * reps) as f64
+        })
+        .collect();
+    r.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    r[rounds / 2]
+}
+
 // ---- Extra schemes: ML-DSA-44 and SLH-DSA-SHA2-{128s,192s,256s} ----------------
 // No 32-byte KAT files ship for these, so `gen` writes deterministic vectors
 // (fips204 / fips205 as signer) and every other library has to accept them.
@@ -351,12 +368,66 @@ fn slh(dir: &str) {
     println!("  ]\n}}");
 }
 
+/// Worst-case inputs: invalid signatures built by analysis/slh_worstcase.py to
+/// maximise WOTS+ chain work, timed next to the valid vectors they were built from.
+fn slh_worst(dir: &str) {
+    let sets: Vec<(&str, &str, usize, fn(&V) -> bool, fn(&V) -> bool)> = vec![
+        ("SLH-DSA-SHA2-128s", "slhdsa_sha2_128s_32", 7856, rc_sha2_128s, f_sha2_128s),
+        ("SLH-DSA-SHA2-128f", "slhdsa_sha2_128f_32", 17088, rc_sha2_128f, f_sha2_128f),
+        ("SLH-DSA-SHA2-192s", "slhdsa_sha2_192s_32", 16224, rc_sha2_192s, f_sha2_192s),
+        ("SLH-DSA-SHA2-192f", "slhdsa_sha2_192f_32", 35664, rc_sha2_192f, f_sha2_192f),
+        ("SLH-DSA-SHA2-256s", "slhdsa_sha2_256s_32", 29792, rc_sha2_256s, f_sha2_256s),
+        ("SLH-DSA-SHA2-256f", "slhdsa_sha2_256f_32", 49856, rc_sha2_256f, f_sha2_256f),
+        ("SLH-DSA-SHAKE-128s", "slhdsa_shake_128s_32", 7856, rc_shake_128s, f_shake_128s),
+        ("SLH-DSA-SHAKE-128f", "slhdsa_shake_128f_32", 17088, rc_shake_128f, f_shake_128f),
+        ("SLH-DSA-SHAKE-192s", "slhdsa_shake_192s_32", 16224, rc_shake_192s, f_shake_192s),
+        ("SLH-DSA-SHAKE-192f", "slhdsa_shake_192f_32", 35664, rc_shake_192f, f_shake_192f),
+        ("SLH-DSA-SHAKE-256s", "slhdsa_shake_256s_32", 29792, rc_shake_256s, f_shake_256s),
+        ("SLH-DSA-SHAKE-256f", "slhdsa_shake_256f_32", 49856, rc_shake_256f, f_shake_256f),
+    ];
+    let mut loaded = Vec::new();
+    for (name, file, sig_len, a, b) in &sets {
+        let worst = load(&format!("{dir}/{file}_worst.rsp"), *sig_len);
+        assert!(worst.len() >= 5, "{name}: worst-case vectors missing");
+        // the valid vectors the worst-case ones were built from: same keys and messages
+        let mut valid = load(&format!("{dir}/{file}.rsp"), *sig_len);
+        valid.truncate(worst.len());
+        for (v, w) in valid.iter().zip(&worst) {
+            assert!(v.pk == w.pk && v.msg == w.msg && v.sig != w.sig, "{name}: vector sets do not line up");
+            for f in [a, b] {
+                assert!(f(v), "{name}: valid vector rejected");
+                assert!(!f(w), "{name}: worst-case vector accepted");
+            }
+        }
+        loaded.push((valid, worst));
+    }
+    let ec = gen_ec(100);
+    assert!(ec.iter().all(|e| ec_c(e) && ec_k256(e)));
+    let rounds = 15;
+    let t_c = bench(&ec, ec_c, rounds, 20);
+    println!("{{\n  \"mode\": \"slh-worst\", \"stack\": \"rust\", \"arch\": \"{}\", \"os\": \"{}\",", std::env::consts::ARCH, std::env::consts::OS);
+    println!("  \"ecrecover_libsecp256k1_ns\": {t_c:.0},\n  \"results\": [");
+    let n = sets.len();
+    for (i, ((name, _, _, a, b), (valid, worst))) in sets.iter().zip(&loaded).enumerate() {
+        for (j, (lib, f)) in [("RustCrypto slh-dsa 0.2.0", a), ("fips205 0.5.0", b)].into_iter().enumerate() {
+            let tv = bench(valid, *f, rounds, 10);
+            let tw = bench_reject(worst, *f, rounds, 10);
+            println!(
+                "    {{\"scheme\": \"{name}\", \"lib\": \"{lib}\", \"vectors\": {}, \"valid_verify_ns\": {tv:.0}, \"worst_verify_ns\": {tw:.0}, \"worst_over_valid\": {:.3}, \"valid_gas_vs_libsecp\": {:.0}, \"worst_gas_vs_libsecp\": {:.0}}}{}",
+                worst.len(), tw / tv, 3000.0 * tv / t_c, 3000.0 * tw / t_c, if i + 1 == n && j == 1 { "" } else { "," }
+            );
+        }
+    }
+    println!("  ]\n}}");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or("../vectors".into());
     match std::env::args().nth(2).as_deref() {
         Some("gen") => return gen(&dir),
         Some("extra") => return extra(&dir),
         Some("slh") => return slh(&dir),
+        Some("slh-worst") => return slh_worst(&dir),
         _ => {}
     }
     let v65 = load(&format!("{dir}/mldsa65_32.rsp"), 3309);
