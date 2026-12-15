@@ -135,7 +135,55 @@ Readings:
 
 Correction: the SLH-DSA-SHA2-128s figure for RustCrypto in the section above (~13,300, 14 December) was high. Five measurements on 15 December give 10,700 to 11,000. The 192s and 256s figures reproduce.
 
-Not measured: x86-64 (with and without SHA-NI), any arm64 server, a contract verifier's gas (published by others for SHA2-128s, about 760K to 880K, their figure), calldata cost, pre-hash variants, non-empty contexts, worst-case signatures.
+Not measured here (x86-64 is in the next section): any arm64 server, a contract verifier's gas (published by others for SHA2-128s, about 760K to 880K, their figure), calldata cost, pre-hash variants, non-empty contexts, worst-case signatures.
+
+## x86-64 runs on two cloud machines (2026-12-15)
+
+Two Google Cloud VMs, 4 vCPUs each, Debian 12, Go 1.27.4, Rust 1.100.1, this repo at commit c00e4ff, everything run twice:
+
+- "Sapphire Rapids": c3-standard-4, Intel Xeon Platinum 8481C, has SHA-NI. ECRECOVER (C libsecp256k1) about 38 µs.
+- "Skylake": n1-standard-4, Intel Xeon 2.0 GHz (Skylake), AVX2 and AVX-512 but no SHA-NI. ECRECOVER about 54 µs.
+
+SLH-DSA, fastest library (RustCrypto slh-dsa 0.2.0), with the M5 Max for comparison:
+
+| Parameter set | M5 Max: time, implied gas | Sapphire Rapids (SHA-NI): time, implied gas | Skylake (no SHA-NI): time, implied gas |
+|---|---|---|---|
+| SHA2-128s | 55 µs, 10,700–10,800 | 190 µs, 14,900–15,000 | 936 µs, 52,000–52,300 |
+| SHA2-128f | 158 µs, 30,900–31,100 | 547 µs, ~43,100 | 2736 µs, 152,000–153,000 |
+| SHA2-192s | 103 µs, 20,100–20,300 | 353 µs, ~27,800 | 1357 µs, 75,500–75,800 |
+| SHA2-192f | 273 µs, 53,400–53,700 | 918 µs, 72,000–72,600 | 3960 µs, ~221,000 |
+| SHA2-256s | 146 µs, 28,400–28,800 | 511 µs, 39,700–40,800 | 2014 µs, ~112,000 |
+| SHA2-256f | 291 µs, 57,000–57,300 | 967 µs, ~76,200 | 4067 µs, 226,000–227,000 |
+| SHAKE-128s | 290 µs, 55,000–58,800 | 763 µs, ~60,100 | 829 µs, 46,100–46,300 |
+| SHAKE-128f | 808 µs, 156,000–161,000 | 2241 µs, 174,000–179,000 | 2413 µs, 134,000–135,000 |
+| SHAKE-192s | 416 µs, 79,400–83,900 | 1125 µs, 88,400–88,900 | 1218 µs, 67,600–68,200 |
+| SHAKE-192f | 1210 µs, 232,000–243,000 | 3252 µs, 255,000–257,000 | 3557 µs, 197,000–199,000 |
+| SHAKE-256s | 593 µs, 115,000–117,000 | 1648 µs, 129,000–131,000 | 1784 µs, 98,400–100,000 |
+| SHAKE-256f | 1203 µs, 230,000–242,000 | 3254 µs, 256,000–257,000 | 4343 µs, runs disagree (280,000 / 204,000) |
+
+ML-DSA, implied gas (EIP-8051: 17,000 / 27,000; EIP-8355: 6,500 / 9,000 / 13,500):
+
+| Library | ML-DSA-44: SPR, Skylake | ML-DSA-65: SPR, Skylake | ML-DSA-87: SPR, Skylake |
+|---|---|---|---|
+| libcrux-ml-dsa (AVX2) | ~3,600, ~3,300 | ~6,100, ~5,500 | 10,000–10,100, ~8,900 |
+| libcrux-ml-dsa (portable) | ~6,600, 6,300–6,400 | ~11,200, ~10,900 | 18,100–18,200, 17,800–17,900 |
+| RustCrypto ml-dsa | ~6,700, ~6,800 | ~10,300, 10,500–10,600 | ~16,300, ~16,300 |
+| fips204 | 8,200–8,300, ~9,100 | ~13,000, ~14,700 | ~21,400, ~24,200 |
+| circl v1.6.5 (assembly) | 4,600–4,700, 3,000–3,300 | ~7,700, ~5,100 (paired) | ~12,500, 8,100–8,200 (paired) |
+| Go `crypto/mldsa` (1.27.4) | 8,900–9,100, 8,700–9,500 | 14,300–14,400, ~14,200 (paired) | ~23,200, 22,700–23,000 (paired) |
+
+Readings:
+
+- SLH-DSA-SHA2 pricing depends on SHA-2 instructions in the CPU. 128s is about 10,800 implied gas on the M5 Max, about 14,900 on Sapphire Rapids and about 52,200 on Skylake without SHA-NI: a 5 times spread across three machines.
+- Without SHA-NI the SHAKE sets are no longer the expensive ones: on Skylake SHAKE-128s (about 46,200) is cheaper than SHA2-128s.
+- One Keccak-f permutation through go-ethereum's `Keccak256` took 407 ns on Sapphire Rapids and 623 ns on Skylake, which puts 830 permutations at 24,000 to 26,000 implied gas on both, against the 21,200 EIP-8141 charges. Same proxy caveat as above.
+- ML-DSA: 17,000 / 27,000 hold on both machines for every library; the slowest (fips204 on Skylake, Go `crypto/mldsa`) leave about 1.1 to 1.2 times headroom on ML-DSA-87. Against EIP-8355, libcrux with AVX2 and circl with assembly are under on both machines; the Go standard library is at about 1.4 (ML-DSA-44) to 1.7 times (ML-DSA-87).
+- In paired mode no round exceeded 17,000 / 27,000 on either machine (0 of 200, four library and scheme pairs, two runs).
+- The hash-work counts are identical on all three machines, as they must be.
+
+Not usable: RustCrypto SLH-DSA-SHAKE-256f on Skylake (the two runs differ by 37%). The Skylake Go figures outside paired mode differ by about 10% between runs because the ECRECOVER anchor moved (59 to 65 µs); the paired figures are the ones to use there.
+
+Not measured: AMD, any arm64 server, more than one VM per type, bare metal.
 
 ## Reproduce
 
