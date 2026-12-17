@@ -211,6 +211,16 @@ func main() {
 	if len(os.Args) > 1 {
 		dir = os.Args[1]
 	}
+	if len(os.Args) > 2 && os.Args[2] == "leansphincs" {
+		ec := genEC(100)
+		for i := range ec {
+			if !ecrecoverCgo(&ec[i]) {
+				panic("ecrecover self-check failed")
+			}
+		}
+		lean(dir, ec)
+		return
+	}
 	v65 := load(dir+"/mldsa65_32.rsp", mldsa65.SignatureSize)
 	v87 := load(dir+"/mldsa87_32.rsp", mldsa87.SignatureSize)
 	if len(v65) != 100 || len(v87) != 100 {

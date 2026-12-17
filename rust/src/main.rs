@@ -1,6 +1,7 @@
 //! Times ML-DSA-65/87 verification (EIP-8051 input format: 32-byte message, raw
 //! FIPS-204 signature and public key decoded on every call) against ECRECOVER
 //! as revm computes it, and derives implied gas = 3000 * t(ML-DSA) / t(ECRECOVER).
+mod leansphincs;
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -421,6 +422,115 @@ fn slh_worst(dir: &str) {
     println!("  ]\n}}");
 }
 
+// ---- leanSPHINCS (EIP-8141's hash-based scheme), three Keccak-256 back ends ----
+struct L {
+    name: String,
+    accept: bool,
+    pk: Vec<u8>,
+    msg: Vec<u8>,
+    sig: Vec<u8>,
+}
+fn k_tiny(x: &[u8]) -> [u8; 32] {
+    let mut k = Keccak::v256();
+    let mut h = [0u8; 32];
+    k.update(x);
+    k.finalize(&mut h);
+    h
+}
+fn k_sha3(x: &[u8]) -> [u8; 32] {
+    use sha3::Digest;
+    sha3::Keccak256::digest(x).into()
+}
+fn k_asm(x: &[u8]) -> [u8; 32] {
+    keccak_asm::Keccak256::digest(x).into()
+}
+fn lean_tiny(v: &L) -> bool {
+    leansphincs::verify(k_tiny, &v.pk, &v.msg, &v.sig).0
+}
+fn lean_sha3(v: &L) -> bool {
+    leansphincs::verify(k_sha3, &v.pk, &v.msg, &v.sig).0
+}
+fn lean_asm(v: &L) -> bool {
+    leansphincs::verify(k_asm, &v.pk, &v.msg, &v.sig).0
+}
+fn lean(dir: &str) {
+    let s = std::fs::read_to_string(format!("{dir}/leansphincs_160.rsp")).expect("vector file");
+    let (mut all, mut name, mut accept, mut pk, mut msg) = (Vec::new(), String::new(), false, Vec::new(), Vec::new());
+    for l in s.lines() {
+        if let Some((k, v)) = l.split_once(" = ") {
+            match k {
+                "name" => name = v.to_string(),
+                "expect" => accept = v == "accept",
+                "pk" => pk = hex::decode(v).unwrap(),
+                "msg" => msg = hex::decode(v).unwrap(),
+                "sm" => all.push(L { name: name.clone(), accept, pk: pk.clone(), msg: msg.clone(), sig: hex::decode(v).unwrap() }),
+                _ => {}
+            }
+        }
+    }
+    let libs: [(&str, fn(&L) -> bool, leansphincs::Kf); 3] =
+        [("tiny-keccak 2", lean_tiny, k_tiny), ("RustCrypto sha3 0.12", lean_sha3, k_sha3), ("keccak-asm 0.1.9", lean_asm, k_asm)];
+    // Correctness first: every back end agrees with the expected result of every vector.
+    let mut calls = Vec::new();
+    for (lib, _, k) in libs {
+        for v in &all {
+            let (ok, n) = leansphincs::verify(k, &v.pk, &v.msg, &v.sig);
+            assert!(ok == v.accept, "{lib}: wrong result on {}", v.name);
+            if lib == libs[0].0 {
+                calls.push((v.name.clone(), v.accept, n));
+            }
+        }
+    }
+    let valid: Vec<&L> = all.iter().filter(|v| v.accept).collect();
+    // Rejected only at the final root comparison, i.e. after the full work.
+    let late: Vec<&L> = all.iter().zip(&calls).filter(|(v, c)| !v.accept && c.2 == 900).map(|(v, _)| v).collect();
+    let ec = gen_ec(100);
+    assert!(ec.iter().all(ec_c));
+    // Paired: ECRECOVER and each back end are timed back to back in every round.
+    let rounds = 30;
+    let once = |items: &[&L], f: fn(&L) -> bool, reps: usize, want: bool| {
+        let t = Instant::now();
+        for _ in 0..reps {
+            for it in items {
+                assert!(black_box(f(black_box(it))) == want);
+            }
+        }
+        t.elapsed().as_nanos() as f64 / (items.len() * reps) as f64
+    };
+    let med = |x: &Vec<f64>, q: f64| {
+        let mut s = x.clone();
+        s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        s[(q * (s.len() - 1) as f64 + 0.5) as usize]
+    };
+    let mut rows: Vec<[Vec<f64>; 5]> = libs.iter().map(|_| Default::default()).collect();
+    for r in 0..rounds + 3 {
+        for (i, (_, f, _)) in libs.iter().enumerate() {
+            let e = bench(&ec, ec_c, 1, 10);
+            let a = once(&valid, *f, 10, true);
+            let b = once(&late, *f, 5, false);
+            if r >= 3 {
+                for (k, v) in [e, a, b, 3000.0 * a / e, 3000.0 * b / e].into_iter().enumerate() {
+                    rows[i][k].push(v);
+                }
+            }
+        }
+    }
+    println!("{{\n  \"mode\": \"leansphincs\", \"stack\": \"rust\", \"arch\": \"{}\", \"os\": \"{}\", \"rounds\": {rounds},", std::env::consts::ARCH, std::env::consts::OS);
+    println!("  \"vectors\": {}, \"valid\": {}, \"rejected_after_full_work\": {},", all.len(), valid.len(), late.len());
+    println!("  \"keccak_calls\": [{}],", calls.iter().map(|(n, a, c)| format!("[\"{n}\", {a}, {c}]")).collect::<Vec<_>>().join(", "));
+    println!("  \"keccak_permutations_per_verify\": 920,\n  \"results\": [");
+    for (i, (lib, _, _)) in libs.iter().enumerate() {
+        let r = &rows[i];
+        println!(
+            "    {{\"keccak\": \"{lib}\", \"ecrecover_ns\": {:.0}, \"verify_valid_ns\": {:.0}, \"verify_rejected_ns\": {:.0}, \"ns_per_permutation\": {:.1}, \"implied_gas_valid\": {{\"p05\": {:.0}, \"median\": {:.0}, \"p95\": {:.0}, \"max\": {:.0}}}, \"implied_gas_rejected_median\": {:.0}}}{}",
+            med(&r[0], 0.5), med(&r[1], 0.5), med(&r[2], 0.5), med(&r[1], 0.5) / 920.0,
+            med(&r[3], 0.05), med(&r[3], 0.5), med(&r[3], 0.95), med(&r[3], 1.0), med(&r[4], 0.5),
+            if i + 1 < libs.len() { "," } else { "" }
+        );
+    }
+    println!("  ]\n}}");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or("../vectors".into());
     match std::env::args().nth(2).as_deref() {
@@ -428,6 +538,7 @@ fn main() {
         Some("extra") => return extra(&dir),
         Some("slh") => return slh(&dir),
         Some("slh-worst") => return slh_worst(&dir),
+        Some("leansphincs") => return lean(&dir),
         _ => {}
     }
     let v65 = load(&format!("{dir}/mldsa65_32.rsp"), 3309);
