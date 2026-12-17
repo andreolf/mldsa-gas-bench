@@ -1,0 +1,11 @@
+{
+  "mode": "leansphincs", "stack": "rust", "arch": "x86_64", "os": "linux", "rounds": 30,
+  "vectors": 37, "valid": 10, "rejected_after_full_work": 21,
+  "keccak_calls": [["key0_0", true, 900], ["key0_1", true, 900], ["key1_2", true, 900], ["key1_3", true, 900], ["second_counter", true, 900], ["counter_fedcc9c1", true, 900], ["top_leaf_fffff", true, 900], ["top_leaf_aa555", true, 900], ["top_leaf_55aaa", true, 900], ["top_leaf_80000", true, 900], ["sum_below_layer0", false, 190], ["sum_above_layer0", false, 190], ["sum_below_layer1", false, 422], ["sum_above_layer1", false, 422], ["sum_below_layer2", false, 654], ["sum_above_layer2", false, 654], ["root_bit0", false, 900], ["root_bit9", false, 900], ["root_bit18", false, 900], ["root_bit27", false, 900], ["root_bit36", false, 900], ["root_bit45", false, 900], ["root_bit54", false, 900], ["root_bit63", false, 900], ["root_bit64", false, 900], ["root_bit73", false, 900], ["root_bit82", false, 900], ["root_bit91", false, 900], ["root_bit100", false, 900], ["root_bit109", false, 900], ["root_bit118", false, 900], ["root_bit127", false, 900], ["root_bit128", false, 900], ["root_bit137", false, 900], ["root_bit146", false, 900], ["root_bit155", false, 900], ["root_bit159", false, 900]],
+  "keccak_permutations_per_verify": 920,
+  "results": [
+    {"keccak": "tiny-keccak 2", "ecrecover_ns": 54088, "verify_valid_ns": 622038, "verify_rejected_ns": 621734, "ns_per_permutation": 676.1, "implied_gas_valid": {"p05": 34014, "median": 34498, "p95": 34911, "max": 35531}, "implied_gas_rejected_median": 34469},
+    {"keccak": "RustCrypto sha3 0.12", "ecrecover_ns": 54240, "verify_valid_ns": 480625, "verify_rejected_ns": 480713, "ns_per_permutation": 522.4, "implied_gas_valid": {"p05": 26236, "median": 26619, "p95": 26949, "max": 27346}, "implied_gas_rejected_median": 26598},
+    {"keccak": "keccak-asm 0.1.9", "ecrecover_ns": 54475, "verify_valid_ns": 480758, "verify_rejected_ns": 479803, "ns_per_permutation": 522.6, "implied_gas_valid": {"p05": 26201, "median": 26501, "p95": 26944, "max": 26982}, "implied_gas_rejected_median": 26406}
+  ]
+}

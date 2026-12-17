@@ -291,3 +291,39 @@ RustCrypto slh-dsa only in the table; fips205 is in the result files.
 
 Correction to a figure posted in the discussion: the ceiling for SHA2-128f is
 11,543 hash calls, not 11,542 (its message hash takes three calls, not two).
+
+## leanSPHINCS verification with different Keccak libraries (2026-12-17)
+
+Question: what does native leanSPHINCS verification cost against ECRECOVER, and how much does the Keccak-256 implementation matter? leanSPHINCS is the hash-based scheme EIP-8141 verifies natively; the comparison thread is https://ethereum-magicians.org/t/30776.
+
+- Scheme: parameter set `leanSPHINCS:160-v1` (FORS k=17, a=10; hypertree 20+5+5; WOTS+C v=40, w=16, T=375; 6,772-byte signature), from github.com/ethereum/lean-sphincs at commit d06a1ad. That repo has a Lean specification, a Python signer and an EVM verifier, and no native code.
+- Verifier: written here from the Python reference, once in Rust (`rust/src/leansphincs.rs`) and once in Go (`go/leansphincs.go`), each generic over the Keccak-256 implementation. Not reviewed; for timing only.
+- Vectors: the 37 in the reference repo's Foundry tests, extracted to `vectors/leansphincs_160.rsp` (10 valid, 27 invalid). Every back end must give the expected result on all 37 before anything is timed.
+- Work per verification: 900 Keccak-256 calls, 920 Keccak-f permutations, the same for every valid signature (the WOTS+C digit sum is fixed, so chain lengths do not vary). 21 of the invalid vectors are rejected only at the final root comparison, after the same 900 calls; the other 6 fail a digit-sum check after 190, 422 or 654 calls.
+- Timing: paired. Each of 30 rounds times ECRECOVER (C libsecp256k1) and then the verifier; the figure is the median of the per-round ratios times 3000. Two runs per machine.
+
+Implied gas, median of the two runs:
+
+| Keccak-256 implementation | Apple M5 Max | Sapphire Rapids | Haswell | Axion (Neoverse V2) |
+|---|---|---|---|---|
+| keccak-asm 0.1.9 (Rust, cryptogams assembly) | ~21,800 | ~24,500 | ~26,500 | ~36,300 |
+| RustCrypto sha3 0.12 | ~23,500 | ~23,900 | ~26,600 | ~42,800 |
+| tiny-keccak 2 (Rust) | ~30,100 | ~29,900 | ~34,400 | ~23,800 |
+| go-ethereum `crypto.NewKeccakState` (v1.17.11) | ~41,700 | ~29,400 | ~29,700 | ~25,100 |
+| golang.org/x/crypto/sha3 legacy Keccak | ~41,300 | ~29,000 | ~33,600 | ~25,300 |
+| Best on the machine: verify time, ns per permutation | (laptop under load) | 303 µs, 330 | 480 µs, 521 | 283 µs, 308 |
+
+Machines: the M5 Max as above; Google Cloud VMs with 4 vCPUs, Debian 12, Go 1.27.4, Rust 1.100.1: c3-standard-4 (Xeon Platinum 8481C), n1-standard-4 (Intel Xeon 2.3 GHz, family 6 model 63, Haswell: AVX2, no AVX-512, no SHA-NI), c4a-standard-4 (Google Axion). ECRECOVER: about 38 µs, 54 µs and 36 µs on the three servers in the Rust harness (41, 62 and 40 µs through cgo in the Go harness; each stack is compared with its own ECRECOVER).
+
+Readings:
+
+- By the rule EIP-8141 uses (25.5 gas per Keccak-f permutation), 920 permutations come to 23,460. The published EIP text still describes an earlier parameter set (829 permutations, 21,200 gas).
+- The fastest library on each machine lands at 21,800 to 26,500, so the per-permutation rule is about right for a client that uses the best Keccak for its CPU, and up to 13% low on Haswell.
+- No library is fastest everywhere. The two Rust libraries that win on the M5 Max and on x86 are the slowest on Axion, by 1.5 to 1.8 times. RustCrypto sha3 uses the ARMv8 SHA-3 instructions when the CPU reports them (its `keccak` 0.2.3 back end; both the M5 Max and Axion report them), which is the likely reason; I did not profile it, and did not look into keccak-asm.
+- go-ethereum's Keccak comes out at 1.07 (Axion) to 1.78 (M5 Max) times the rule.
+- Run-to-run agreement: within 1% on the servers, within 5% on the M5 Max, whose ECRECOVER took 26 to 30 µs during these runs because the laptop was busy (about 15 µs when idle). The ratios still agree with three unpaired runs made earlier.
+- A rejected signature costs the same as a valid one, or less. There is no input that costs more than 900 calls.
+
+Not measured: in-client code paths, AMD, bare metal, more than one VM per type, the pruned and unpruned key profiles separately (verification does not distinguish them), other parameter proposals in the thread (by counting calls in the reference code, an 18th FORS tree adds 11 calls and a 16+6+6 hypertree leaves the count unchanged; not timed).
+
+Reproduce: `./rust/target/release/mldsabench vectors leansphincs` and, in `go/`, `./bench ../vectors leansphincs`.

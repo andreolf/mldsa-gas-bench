@@ -19,3 +19,7 @@ Invalid signatures, built by `analysis/slh_worstcase.py ../vectors 24 5` from th
 first five vectors of each valid set (same keys and messages). Every verifier
 must reject them. `hash_calls` is the number of hash calls a FIPS 205 verifier
 makes on that signature. Generation is deterministic.
+
+## leanSPHINCS vectors (`leansphincs_160.rsp`)
+
+The 37 test vectors of github.com/ethereum/lean-sphincs (evm/test/LeanSphincs.t.sol at commit d06a1ad, MIT or Apache-2.0), copied unchanged into this file format: `name`, `expect` (accept or reject), `pk` (40 bytes), `msg` (40 bytes), `sm` (the 6,772-byte signature).
