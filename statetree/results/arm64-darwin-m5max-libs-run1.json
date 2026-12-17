@@ -1,0 +1,60 @@
+{"arch":"aarch64","features":"sha2,sha3+sha512","gate":"all implementations agree on 0..=300 bytes and 1 MiB","rows":[
+{"fn":"Keccak-256","impl":"thread portable","bytes":64,"ns_median":153.1,"ns_p10":152.7}
+,{"fn":"Keccak-256","impl":"thread portable","bytes":72,"ns_median":155.4,"ns_p10":154.1}
+,{"fn":"Keccak-256","impl":"thread portable","bytes":1048576,"ns_median":980233.3,"ns_p10":942047.2}
+,{"fn":"Keccak-256","impl":"keccak crate","bytes":64,"ns_median":122.2,"ns_p10":120.2}
+,{"fn":"Keccak-256","impl":"keccak crate","bytes":72,"ns_median":128.8,"ns_p10":126.1}
+,{"fn":"Keccak-256","impl":"keccak crate","bytes":1048576,"ns_median":954605.5,"ns_p10":949144.5}
+,{"fn":"Keccak-256","impl":"sha3 crate","bytes":64,"ns_median":120.6,"ns_p10":113.9}
+,{"fn":"Keccak-256","impl":"sha3 crate","bytes":72,"ns_median":114.1,"ns_p10":113.6}
+,{"fn":"Keccak-256","impl":"sha3 crate","bytes":1048576,"ns_median":945958.3,"ns_p10":942975.0}
+,{"fn":"Keccak-256","impl":"keccak-asm","bytes":64,"ns_median":120.3,"ns_p10":120.1}
+,{"fn":"Keccak-256","impl":"keccak-asm","bytes":72,"ns_median":120.6,"ns_p10":120.1}
+,{"fn":"Keccak-256","impl":"keccak-asm","bytes":1048576,"ns_median":907408.3,"ns_p10":902525.0}
+,{"fn":"SHA-256","impl":"thread (hw on arm64 only)","bytes":64,"ns_median":31.3,"ns_p10":30.9}
+,{"fn":"SHA-256","impl":"thread (hw on arm64 only)","bytes":72,"ns_median":31.1,"ns_p10":31.0}
+,{"fn":"SHA-256","impl":"thread (hw on arm64 only)","bytes":1048576,"ns_median":318438.9,"ns_p10":316433.3}
+,{"fn":"SHA-256","impl":"sha2 crate","bytes":64,"ns_median":30.9,"ns_p10":30.8}
+,{"fn":"SHA-256","impl":"sha2 crate","bytes":72,"ns_median":30.9,"ns_p10":30.1}
+,{"fn":"SHA-256","impl":"sha2 crate","bytes":1048576,"ns_median":319744.5,"ns_p10":316908.3}
+,{"fn":"SHAKE256-384","impl":"thread portable","bytes":96,"ns_median":157.2,"ns_p10":154.9}
+,{"fn":"SHAKE256-384","impl":"thread portable","bytes":104,"ns_median":160.6,"ns_p10":155.9}
+,{"fn":"SHAKE256-384","impl":"thread portable","bytes":112,"ns_median":154.9,"ns_p10":152.8}
+,{"fn":"SHAKE256-384","impl":"thread portable","bytes":1048576,"ns_median":1084422.2,"ns_p10":1081213.9}
+,{"fn":"SHAKE256-384","impl":"keccak crate","bytes":96,"ns_median":119.8,"ns_p10":119.4}
+,{"fn":"SHAKE256-384","impl":"keccak crate","bytes":104,"ns_median":125.0,"ns_p10":124.7}
+,{"fn":"SHAKE256-384","impl":"keccak crate","bytes":112,"ns_median":119.3,"ns_p10":119.0}
+,{"fn":"SHAKE256-384","impl":"keccak crate","bytes":1048576,"ns_median":952550.0,"ns_p10":949311.1}
+,{"fn":"TurboSHAKE256-384","impl":"thread portable","bytes":96,"ns_median":79.0,"ns_p10":78.7}
+,{"fn":"TurboSHAKE256-384","impl":"thread portable","bytes":104,"ns_median":80.8,"ns_p10":80.4}
+,{"fn":"TurboSHAKE256-384","impl":"thread portable","bytes":112,"ns_median":80.7,"ns_p10":79.3}
+,{"fn":"TurboSHAKE256-384","impl":"thread portable","bytes":1048576,"ns_median":517416.7,"ns_p10":515694.4}
+,{"fn":"TurboSHAKE256-384","impl":"keccak crate","bytes":96,"ns_median":56.4,"ns_p10":56.1}
+,{"fn":"TurboSHAKE256-384","impl":"keccak crate","bytes":104,"ns_median":56.7,"ns_p10":56.5}
+,{"fn":"TurboSHAKE256-384","impl":"keccak crate","bytes":112,"ns_median":56.9,"ns_p10":56.5}
+,{"fn":"TurboSHAKE256-384","impl":"keccak crate","bytes":1048576,"ns_median":487355.6,"ns_p10":485172.2}
+,{"fn":"SHA3-384","impl":"thread portable","bytes":96,"ns_median":145.1,"ns_p10":144.7}
+,{"fn":"SHA3-384","impl":"thread portable","bytes":104,"ns_median":283.6,"ns_p10":282.9}
+,{"fn":"SHA3-384","impl":"thread portable","bytes":112,"ns_median":284.4,"ns_p10":283.1}
+,{"fn":"SHA3-384","impl":"thread portable","bytes":1048576,"ns_median":1409366.7,"ns_p10":1401963.9}
+,{"fn":"SHA3-384","impl":"keccak crate","bytes":96,"ns_median":114.5,"ns_p10":113.8}
+,{"fn":"SHA3-384","impl":"keccak crate","bytes":104,"ns_median":240.8,"ns_p10":236.4}
+,{"fn":"SHA3-384","impl":"keccak crate","bytes":112,"ns_median":238.5,"ns_p10":237.2}
+,{"fn":"SHA3-384","impl":"keccak crate","bytes":1048576,"ns_median":1219477.8,"ns_p10":1212941.7}
+,{"fn":"SHA3-384","impl":"sha3 crate","bytes":96,"ns_median":120.7,"ns_p10":120.2}
+,{"fn":"SHA3-384","impl":"sha3 crate","bytes":104,"ns_median":236.8,"ns_p10":236.2}
+,{"fn":"SHA3-384","impl":"sha3 crate","bytes":112,"ns_median":238.0,"ns_p10":237.3}
+,{"fn":"SHA3-384","impl":"sha3 crate","bytes":1048576,"ns_median":1238336.1,"ns_p10":1231838.9}
+,{"fn":"SHA3-384","impl":"keccak-asm","bytes":96,"ns_median":120.6,"ns_p10":119.9}
+,{"fn":"SHA3-384","impl":"keccak-asm","bytes":104,"ns_median":243.0,"ns_p10":241.8}
+,{"fn":"SHA3-384","impl":"keccak-asm","bytes":112,"ns_median":241.6,"ns_p10":241.3}
+,{"fn":"SHA3-384","impl":"keccak-asm","bytes":1048576,"ns_median":1181991.7,"ns_p10":1174805.5}
+,{"fn":"SHA-384","impl":"thread (hw on arm64 only)","bytes":96,"ns_median":55.8,"ns_p10":55.5}
+,{"fn":"SHA-384","impl":"thread (hw on arm64 only)","bytes":104,"ns_median":56.4,"ns_p10":55.9}
+,{"fn":"SHA-384","impl":"thread (hw on arm64 only)","bytes":112,"ns_median":114.5,"ns_p10":114.2}
+,{"fn":"SHA-384","impl":"thread (hw on arm64 only)","bytes":1048576,"ns_median":566363.9,"ns_p10":564083.3}
+,{"fn":"SHA-384","impl":"sha2 crate","bytes":96,"ns_median":52.0,"ns_p10":51.5}
+,{"fn":"SHA-384","impl":"sha2 crate","bytes":104,"ns_median":51.6,"ns_p10":51.4}
+,{"fn":"SHA-384","impl":"sha2 crate","bytes":112,"ns_median":113.6,"ns_p10":113.2}
+,{"fn":"SHA-384","impl":"sha2 crate","bytes":1048576,"ns_median":565005.6,"ns_p10":552252.8}
+]}
