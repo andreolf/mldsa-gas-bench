@@ -80,6 +80,38 @@ Apple M5 Max, two runs per build, implied gas vs libsecp256k1:
 - The module now needs Go 1.27 (`crypto/mldsa`) and pins circl v1.6.5. The v1.6.1 files (`*circl161*`) came from the same code with the SLH-DSA lines removed and circl pinned to v1.6.1.
 - Not measured: x86-64, any arm64 server, Rust libraries in paired mode.
 
+### Alternating the order inside a round (2026-12-17)
+
+Asked for in the EIP-8051 thread (post #26). `./bench ../vectors paired-alt` is the paired mode with one change: odd rounds time the tampered batch before the valid one. The output adds `per_round_order` and, per order, how many rounds had only the valid batch, only the tampered batch, both or neither above the EIP-8051 multiple of ECRECOVER.
+
+arm64 server (Google Cloud `c4a-standard-4`, Google Axion, Neoverse V2, Debian 12, Go 1.27.4; ECRECOVER about 40.2 µs), two runs per build, 100 rounds per order per run:
+
+| Go library | ML-DSA-65, median | ML-DSA-87, median | Highest single round, ML-DSA-87 | Rounds over 17,000 / 27,000 |
+|---|---|---|---|---|
+| circl v1.6.5, default build | ~9,300 | ~15,300 | 15,885 | 0 of 400 |
+| circl v1.6.5, `purego` | ~9,600 | ~15,800 | 16,020 | 0 of 400 |
+| Go `crypto/mldsa`, default build | ~12,000 | ~19,400 | 19,597 | 0 of 400 |
+| Go `crypto/mldsa`, `purego` | ~12,050 | ~19,500 | 19,732 | 0 of 400 |
+
+- On this machine the medians for valid and tampered inputs, in either order, are within 0.3% of each other, and no round comes near the limit, so there are no crossings to split by order.
+- One run in the old fixed order on the same VM gave the same medians (`arm64-linux-c4a-go-paired-run1.json`).
+
+Apple M5 Max, where rounds do cross 27,000, ML-DSA-87, two runs summed (200 rounds per order):
+
+| Build | Order | Valid only | Tampered only | Both | Neither |
+|---|---|---|---|---|---|
+| circl v1.6.5, default | valid first | 8 | 11 | 5 | 176 |
+| circl v1.6.5, default | tampered first | 11 | 5 | 9 | 175 |
+| circl v1.6.5, `purego` | valid first | 7 | 8 | 3 | 182 |
+| circl v1.6.5, `purego` | tampered first | 18 | 3 | 5 | 174 |
+| Go `crypto/mldsa`, default | valid first | 2 | 6 | 1 | 191 |
+| Go `crypto/mldsa`, default | tampered first | 8 | 3 | 2 | 187 |
+
+- In all three builds the batch timed second (further from that round's ECRECOVER timing) crosses alone more often than the batch timed first: 62 rounds against 28 in total. The difference follows position in the round, not the input.
+- Counted by input, valid-only crossings (54) outnumber tampered-only ones (36), so these runs give no sign that tampered signatures are the worse case.
+- Medians for valid and tampered stay within 1% of each other in either order.
+- Limits: the M5 Max is a laptop with other programs running (ECRECOVER moved between 16.1 and 17.6 µs across runs); the server is one shared 4-vCPU VM; two runs each.
+
 ## Extra schemes: ML-DSA-44 and SLH-DSA (2026-12-14)
 
 For EIP-8355 (ML-DSA-44/65/87 at 6,500 / 9,000 / 13,500 base gas) and the SLH-DSA precompile drafts. Apple M5 Max only, two runs, implied gas vs libsecp256k1 ECRECOVER (about 15 µs), same method as above. Vectors are generated (see `vectors/README.md`).

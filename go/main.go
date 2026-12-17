@@ -272,8 +272,8 @@ func main() {
 			panic("ecrecover self-check failed")
 		}
 	}
-	if len(os.Args) > 2 && os.Args[2] == "paired" {
-		paired(schemes, ec, 200)
+	if len(os.Args) > 2 && (os.Args[2] == "paired" || os.Args[2] == "paired-alt") {
+		paired(schemes, ec, 200, os.Args[2] == "paired-alt")
 		return
 	}
 	const rounds = 15
