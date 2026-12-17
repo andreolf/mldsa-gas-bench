@@ -93,7 +93,7 @@ arm64 server (Google Cloud `c4a-standard-4`, Google Axion, Neoverse V2, Debian 1
 | Go `crypto/mldsa`, default build | ~12,000 | ~19,400 | 19,597 | 0 of 400 |
 | Go `crypto/mldsa`, `purego` | ~12,050 | ~19,500 | 19,732 | 0 of 400 |
 
-- On this machine the medians for valid and tampered inputs, in either order, are within 0.3% of each other, and no round comes near the limit, so there are no crossings to split by order.
+- On this machine the medians for valid and tampered inputs, in either order, are within 0.5% of each other, and no round comes near the limit, so there are no crossings to split by order.
 - One run in the old fixed order on the same VM gave the same medians (`arm64-linux-c4a-go-paired-run1.json`).
 
 Apple M5 Max, where rounds do cross 27,000, ML-DSA-87, two runs summed (200 rounds per order):
