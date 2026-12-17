@@ -17,7 +17,7 @@ Measured 2026-12-17. Not measured: STARK proving cost, multi-threaded layers wit
 
 Gate: every implementation of a function must return the same digest as the thread's code for all lengths 0 to 300 bytes and for 1 MiB, or the program stops. The thread's own binary checks the NIST and RFC 9861 test vectors.
 
-Timing: 15 trials of 30,000 calls after a warm-up, one thread, median trial (the JSON also has the second fastest, which is what the thread reports). Two runs per machine; the tables use their mean. Runs agree within 2% except where noted.
+Timing: 15 trials of 30,000 calls after a warm-up, one thread, median trial (the JSON also has the second fastest, which is what the thread reports). Two runs per machine; the tables use their mean. Between the two runs, every figure in the tables below agrees within 6% (most within 1%), except where noted.
 
 ## Machines
 
