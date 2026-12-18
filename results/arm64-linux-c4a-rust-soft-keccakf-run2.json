@@ -1,0 +1,10 @@
+{
+  "mode": "keccakf", "stack": "rust", "arch": "aarch64", "os": "linux", "rounds": 30, "calls_per_round": 20000,
+  "keccak_backend_forced_soft": true,
+  "results": [
+    {"impl": "RustCrypto keccak 0.2 (run-time back end)", "what": "opcode", "ecrecover_ns": 35697, "ns": 276.6, "implied_gas": {"p05": 23.21, "median": 23.24, "p95": 23.28}},
+    {"impl": "tiny-keccak 2 keccakf", "what": "opcode", "ecrecover_ns": 35692, "ns": 274.5, "implied_gas": {"p05": 23.02, "median": 23.07, "p95": 23.09}},
+    {"impl": "keccak-asm 0.1.9 Keccak-256 of 135 bytes", "what": "one-block hash", "ecrecover_ns": 35691, "ns": 473.7, "implied_gas": {"p05": 39.78, "median": 39.81, "p95": 39.85}},
+    {"impl": "RustCrypto sha3 0.12 Keccak-256 of 135 bytes", "what": "one-block hash", "ecrecover_ns": 35696, "ns": 286.6, "implied_gas": {"p05": 24.05, "median": 24.09, "p95": 24.11}}
+  ]
+}

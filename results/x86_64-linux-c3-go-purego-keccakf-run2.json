@@ -1,0 +1,33 @@
+{
+  "arch": "amd64",
+  "calls_per_round": 20000,
+  "go": "go1.27.4",
+  "mode": "keccakf",
+  "os": "linux",
+  "results": [
+    {
+      "ecrecover_ns": 40209.492,
+      "impl": "go-ethereum crypto.NewKeccakState, Keccak-256 of 135 bytes",
+      "implied_gas": {
+        "median": 30.845264199208938,
+        "p05": 29.842608487414452,
+        "p95": 31.537540031280255
+      },
+      "ns": 415.6153,
+      "what": "one-block hash"
+    },
+    {
+      "ecrecover_ns": 40168.204,
+      "impl": "golang.org/x/crypto/sha3 NewLegacyKeccak256, Keccak-256 of 135 bytes",
+      "implied_gas": {
+        "median": 30.796064974000377,
+        "p05": 29.980413166031493,
+        "p95": 31.649539857152302
+      },
+      "ns": 412.0931,
+      "what": "one-block hash"
+    }
+  ],
+  "rounds": 30,
+  "stack": "go"
+}

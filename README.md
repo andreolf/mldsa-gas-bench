@@ -327,3 +327,34 @@ Readings:
 Not measured: in-client code paths, AMD, bare metal, more than one VM per type, the pruned and unpruned key profiles separately (verification does not distinguish them), other parameter proposals in the thread (by counting calls in the reference code, an 18th FORS tree adds 11 calls and a 16+6+6 hypertree leaves the count unchanged; not timed).
 
 Reproduce: `./rust/target/release/mldsabench vectors leansphincs` and, in `go/`, `./bench ../vectors leansphincs`.
+
+## One Keccak-f[1600] permutation against ECRECOVER (2026-12-17)
+
+For the proposed `KECCAKF1600` opcode (ethereum/EIPs pull request 12961), which charges 60 gas for one permutation over a 200-byte memory buffer. `mldsabench <vectors> keccakf` (Rust) and `bench <vectors> keccakf` (Go) time the permutation and C libsecp256k1 ECRECOVER back to back in each of 30 rounds (20,000 permutations and 500 recoveries per round) and report the median of the per-round ratios times 3,000.
+
+- "opcode" rows do the opcode's work: read 200 bytes as 25 little-endian lanes, permute, write back.
+- "one-block hash" rows are a Keccak-256 of 135 bytes through a library that does not export the bare permutation (one permutation plus the sponge), so they are slightly high for the opcode.
+- Gates: Keccak-f of the zero state, Keccak-256 of the empty string through the bare permutation, and agreement of the implementations on 1,000 chained inputs.
+
+Implied gas for one permutation, mean of two runs (ECRECOVER 36 to 60 µs on these machines):
+
+| Implementation | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---:|---:|---:|---:|
+| RustCrypto `keccak` 0.2, run-time back end (opcode) | 22.7 | 20.6 | 27.1 | 44.0 |
+| RustCrypto `keccak` 0.2, forced portable (opcode) | 29.9 | 28.1 | 35.2 | 23.3 |
+| tiny-keccak 2 (opcode) | 29.9 | 27.7 | 35.3 | 23.1 |
+| keccak-asm 0.1.9 (one-block hash) | 26.0 | 23.1 | 28.0 | 39.9 |
+| RustCrypto `sha3` 0.12 (one-block hash) | 23.7 | 21.3 | 27.7 | 45.4 |
+| go-ethereum `NewKeccakState` (one-block hash) | 28.3 | 26.0 | 28.7 | 24.1 |
+| golang.org/x/crypto `NewLegacyKeccak256` (one-block hash) | 29.3 | 24.7 | 33.1 | 24.1 |
+| go-ethereum, `purego` build (one-block hash) | 29.8 | 26.2 | 34.0 | 24.6 |
+
+The two runs agree within 3% for the Rust rows and within 8% for the Go rows. Machines as in `statetree/README.md` (4-vCPU Google Cloud instances).
+
+Readings:
+
+- Every implementation on every server is under 60. The fastest per machine is 20.6 to 27.1; the slowest tested configuration is on the Axion, where RustCrypto `keccak` picks the ARMv8 SHA-3 instructions at run time: 44.0 for the permutation (45.4 for a one-block hash through `sha3`), against 23.3 with portable code.
+- `KECCAK256` today costs 36 gas for an input of up to 32 bytes and 60 gas for 135 bytes, one permutation in both cases. By the ECRECOVER anchor the permutation itself is 23 to 35 gas with portable code.
+- Apple M5 Max: the files are in `results/` (about 18 with SHA-3 instructions, 26 portable, 39 for the Go hashers), but the machine was under heavy unrelated load during these runs (ECRECOVER 45 µs instead of the usual 15 µs), and the ratio moved with the load. Treat them as indicative; they are not in the table.
+
+Not measured: interpreter overhead and memory expansion in a client, zkVM proving cost (the proposal asks for both), a batched or multi-permutation call.
