@@ -4,3 +4,4 @@ bench_purego
 *DRAFT*.md
 .DS_Store
 target-soft/
+target-sys/

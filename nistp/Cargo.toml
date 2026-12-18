@@ -1,0 +1,26 @@
+[package]
+name = "nistp-bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+p256 = { version = "0.13", features = ["ecdsa"] }
+p384 = { version = "0.13", features = ["ecdsa"] }
+p521 = { version = "0.13", features = ["ecdsa"] }
+aws-lc-rs = "1"
+openssl = "0.10"
+secp256k1 = { version = "0.33", features = ["recovery", "global-context"] }
+k256 = { version = "0.13", features = ["ecdsa"] }
+tiny-keccak = { version = "2", features = ["keccak"] }
+rand = "0.8"
+
+[features]
+# default: OpenSSL built from source by the openssl-src crate (its default configuration).
+# Without it the system OpenSSL is linked, which distributions configure differently.
+default = ["vendored"]
+vendored = ["openssl/vendored"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

@@ -1,0 +1,30 @@
+{
+  "mode": "slh-worst", "stack": "rust", "arch": "x86_64", "os": "linux",
+  "ecrecover_libsecp256k1_ns": 38883,
+  "results": [
+    {"scheme": "SLH-DSA-SHA2-128s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 264558, "worst_verify_ns": 382976, "worst_over_valid": 1.448, "valid_gas_vs_libsecp": 20412, "worst_gas_vs_libsecp": 29548},
+    {"scheme": "SLH-DSA-SHA2-128s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 258429, "worst_verify_ns": 397001, "worst_over_valid": 1.536, "valid_gas_vs_libsecp": 19939, "worst_gas_vs_libsecp": 30631},
+    {"scheme": "SLH-DSA-SHA2-128f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 782581, "worst_verify_ns": 1161376, "worst_over_valid": 1.484, "valid_gas_vs_libsecp": 60380, "worst_gas_vs_libsecp": 89606},
+    {"scheme": "SLH-DSA-SHA2-128f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 750990, "worst_verify_ns": 1104533, "worst_over_valid": 1.471, "valid_gas_vs_libsecp": 57943, "worst_gas_vs_libsecp": 85220},
+    {"scheme": "SLH-DSA-SHA2-192s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 421010, "worst_verify_ns": 555306, "worst_over_valid": 1.319, "valid_gas_vs_libsecp": 32483, "worst_gas_vs_libsecp": 42845},
+    {"scheme": "SLH-DSA-SHA2-192s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 558546, "worst_verify_ns": 719101, "worst_over_valid": 1.287, "valid_gas_vs_libsecp": 43095, "worst_gas_vs_libsecp": 55482},
+    {"scheme": "SLH-DSA-SHA2-192f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 1148029, "worst_verify_ns": 1583534, "worst_over_valid": 1.379, "valid_gas_vs_libsecp": 88576, "worst_gas_vs_libsecp": 122177},
+    {"scheme": "SLH-DSA-SHA2-192f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 1431756, "worst_verify_ns": 1924804, "worst_over_valid": 1.344, "valid_gas_vs_libsecp": 110467, "worst_gas_vs_libsecp": 148508},
+    {"scheme": "SLH-DSA-SHA2-256s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 602510, "worst_verify_ns": 766488, "worst_over_valid": 1.272, "valid_gas_vs_libsecp": 46487, "worst_gas_vs_libsecp": 59138},
+    {"scheme": "SLH-DSA-SHA2-256s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 773693, "worst_verify_ns": 973034, "worst_over_valid": 1.258, "valid_gas_vs_libsecp": 59694, "worst_gas_vs_libsecp": 75074},
+    {"scheme": "SLH-DSA-SHA2-256f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 1158402, "worst_verify_ns": 1545030, "worst_over_valid": 1.334, "valid_gas_vs_libsecp": 89376, "worst_gas_vs_libsecp": 119207},
+    {"scheme": "SLH-DSA-SHA2-256f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 1408872, "worst_verify_ns": 1830637, "worst_over_valid": 1.299, "valid_gas_vs_libsecp": 108701, "worst_gas_vs_libsecp": 141243},
+    {"scheme": "SLH-DSA-SHAKE-128s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 674167, "worst_verify_ns": 968665, "worst_over_valid": 1.437, "valid_gas_vs_libsecp": 52015, "worst_gas_vs_libsecp": 74737},
+    {"scheme": "SLH-DSA-SHAKE-128s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 1632731, "worst_verify_ns": 2397125, "worst_over_valid": 1.468, "valid_gas_vs_libsecp": 125973, "worst_gas_vs_libsecp": 184950},
+    {"scheme": "SLH-DSA-SHAKE-128f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 2081878, "worst_verify_ns": 2901090, "worst_over_valid": 1.393, "valid_gas_vs_libsecp": 160627, "worst_gas_vs_libsecp": 223833},
+    {"scheme": "SLH-DSA-SHAKE-128f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 4822281, "worst_verify_ns": 7171215, "worst_over_valid": 1.487, "valid_gas_vs_libsecp": 372062, "worst_gas_vs_libsecp": 553294},
+    {"scheme": "SLH-DSA-SHAKE-192s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 1019150, "worst_verify_ns": 1345695, "worst_over_valid": 1.320, "valid_gas_vs_libsecp": 78632, "worst_gas_vs_libsecp": 103827},
+    {"scheme": "SLH-DSA-SHAKE-192s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 2451905, "worst_verify_ns": 3333845, "worst_over_valid": 1.360, "valid_gas_vs_libsecp": 189176, "worst_gas_vs_libsecp": 257222},
+    {"scheme": "SLH-DSA-SHAKE-192f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 2893990, "worst_verify_ns": 4041495, "worst_over_valid": 1.397, "valid_gas_vs_libsecp": 223285, "worst_gas_vs_libsecp": 311821},
+    {"scheme": "SLH-DSA-SHAKE-192f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 7204382, "worst_verify_ns": 10058425, "worst_over_valid": 1.396, "valid_gas_vs_libsecp": 555853, "worst_gas_vs_libsecp": 776056},
+    {"scheme": "SLH-DSA-SHAKE-256s", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 1512730, "worst_verify_ns": 1912757, "worst_over_valid": 1.264, "valid_gas_vs_libsecp": 116714, "worst_gas_vs_libsecp": 147579},
+    {"scheme": "SLH-DSA-SHAKE-256s", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 3538812, "worst_verify_ns": 4709220, "worst_over_valid": 1.331, "valid_gas_vs_libsecp": 273037, "worst_gas_vs_libsecp": 363339},
+    {"scheme": "SLH-DSA-SHAKE-256f", "lib": "RustCrypto slh-dsa 0.2.0", "vectors": 5, "valid_verify_ns": 2860592, "worst_verify_ns": 3959433, "worst_over_valid": 1.384, "valid_gas_vs_libsecp": 220709, "worst_gas_vs_libsecp": 305490},
+    {"scheme": "SLH-DSA-SHAKE-256f", "lib": "fips205 0.5.0", "vectors": 5, "valid_verify_ns": 6985131, "worst_verify_ns": 9678400, "worst_over_valid": 1.386, "valid_gas_vs_libsecp": 538937, "worst_gas_vs_libsecp": 746736}
+  ]
+}
