@@ -1,6 +1,7 @@
 //! Times ML-DSA-65/87 verification (EIP-8051 input format: 32-byte message, raw
 //! FIPS-204 signature and public key decoded on every call) against ECRECOVER
 //! as revm computes it, and derives implied gas = 3000 * t(ML-DSA) / t(ECRECOVER).
+mod keccakf;
 mod leansphincs;
 use std::hint::black_box;
 use std::time::Instant;
@@ -539,6 +540,11 @@ fn main() {
         Some("slh") => return slh(&dir),
         Some("slh-worst") => return slh_worst(&dir),
         Some("leansphincs") => return lean(&dir),
+        Some("keccakf") => {
+            let ec = gen_ec(100);
+            assert!(ec.iter().all(ec_c));
+            return keccakf::run(&ec, ec_c);
+        }
         _ => {}
     }
     let v65 = load(&format!("{dir}/mldsa65_32.rsp"), 3309);

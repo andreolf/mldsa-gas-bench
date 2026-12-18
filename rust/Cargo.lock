@@ -739,6 +739,7 @@ dependencies = [
  "fips205",
  "hex",
  "k256",
+ "keccak 0.2.3",
  "keccak-asm",
  "libcrux-ml-dsa",
  "ml-dsa",
