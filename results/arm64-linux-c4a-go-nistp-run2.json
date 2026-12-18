@@ -1,0 +1,41 @@
+{
+  "arch": "arm64",
+  "ecrecover_ns": 40296.788,
+  "mode": "nistp",
+  "os": "linux",
+  "results": [
+    {
+      "curve": "P-256",
+      "implied_gas": {
+        "median": 5368.528005179383,
+        "p05": 5322.6230945406105,
+        "p95": 5426.311533545845
+      },
+      "lib": "Go crypto/ecdsa (go1.27.4)",
+      "verify_ns": 72239.4
+    },
+    {
+      "curve": "P-384",
+      "implied_gas": {
+        "median": 43492.38301206147,
+        "p05": 43171.82652315409,
+        "p95": 43741.32312329179
+      },
+      "lib": "Go crypto/ecdsa (go1.27.4)",
+      "verify_ns": 584051.25
+    },
+    {
+      "curve": "P-521",
+      "implied_gas": {
+        "median": 109144.34420927048,
+        "p05": 108199.15320957633,
+        "p95": 109913.61968580607
+      },
+      "lib": "Go crypto/ecdsa (go1.27.4)",
+      "verify_ns": 1466017.05
+    }
+  ],
+  "rounds": 30,
+  "stack": "go",
+  "vectors_per_curve": 20
+}

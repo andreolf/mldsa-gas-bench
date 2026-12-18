@@ -1,0 +1,15 @@
+{
+  "mode": "nistp", "stack": "rust", "arch": "x86_64", "os": "linux", "rounds": 30, "vectors_per_curve": 20,
+  "ecrecover_ns": 39777,
+  "results": [
+    {"lib": "RustCrypto p256/p384/p521 0.13", "curve": "P-256", "verify_ns": 252686, "implied_gas": {"p05": 18447, "median": 19056, "p95": 19221}},
+    {"lib": "RustCrypto p256/p384/p521 0.13", "curve": "P-384", "verify_ns": 1071316, "implied_gas": {"p05": 77335, "median": 80874, "p95": 83938}},
+    {"lib": "RustCrypto p256/p384/p521 0.13", "curve": "P-521", "verify_ns": 1463604, "implied_gas": {"p05": 104813, "median": 110505, "p95": 118060}},
+    {"lib": "AWS-LC through aws-lc-rs", "curve": "P-256", "verify_ns": 60841, "implied_gas": {"p05": 4402, "median": 4568, "p95": 4902}},
+    {"lib": "AWS-LC through aws-lc-rs", "curve": "P-384", "verify_ns": 211814, "implied_gas": {"p05": 15152, "median": 15985, "p95": 17226}},
+    {"lib": "AWS-LC through aws-lc-rs", "curve": "P-521", "verify_ns": 369909, "implied_gas": {"p05": 26247, "median": 27933, "p95": 30101}},
+    {"lib": "OpenSSL 3.0.22 25 Aug 2026", "curve": "P-256", "verify_ns": 68750, "implied_gas": {"p05": 4887, "median": 5150, "p95": 5408}},
+    {"lib": "OpenSSL 3.0.22 25 Aug 2026", "curve": "P-384", "verify_ns": 683201, "implied_gas": {"p05": 49291, "median": 51594, "p95": 54555}},
+    {"lib": "OpenSSL 3.0.22 25 Aug 2026", "curve": "P-521", "verify_ns": 533016, "implied_gas": {"p05": 37689, "median": 40222, "p95": 42446}}
+  ]
+}

@@ -221,6 +221,26 @@ func main() {
 		keccakf(ec)
 		return
 	}
+	if len(os.Args) > 2 && os.Args[2] == "nistp" {
+		ec := genEC(100)
+		for i := range ec {
+			if !ecrecoverCgo(&ec[i]) {
+				panic("ecrecover self-check failed")
+			}
+		}
+		nistp(ec)
+		return
+	}
+	if len(os.Args) > 2 && os.Args[2] == "slh-worst" {
+		ec := genEC(100)
+		for i := range ec {
+			if !ecrecoverCgo(&ec[i]) {
+				panic("ecrecover self-check failed")
+			}
+		}
+		slhWorst(dir, ec)
+		return
+	}
 	if len(os.Args) > 2 && os.Args[2] == "leansphincs" {
 		ec := genEC(100)
 		for i := range ec {

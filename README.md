@@ -358,3 +358,99 @@ Readings:
 - Apple M5 Max: the files are in `results/` (about 18 with SHA-3 instructions, 26 portable, 39 for the Go hashers), but the machine was under heavy unrelated load during these runs (ECRECOVER 45 µs instead of the usual 15 µs), and the ratio moved with the load. Treat them as indicative; they are not in the table.
 
 Not measured: interpreter overhead and memory expansion in a client, zkVM proving cost (the proposal asks for both), a batched or multi-permutation call.
+
+## EIP-8562 price check: SLH-DSA-SHAKE-256s and 256f on the built worst case (2026-12-17)
+
+EIP-8562 (ethereum/EIPs pull request 12945) prices two native verifiers at the largest possible permutation count, 25.5 gas per Keccak-f permutation: 8,458 permutations and 215,700 gas for SHAKE-256s, 17,548 and 447,500 for SHAKE-256f (the EIP's figures). The question here: does that cover the time of the slowest signatures that can actually be built, on different CPUs and libraries?
+
+- Vectors: `vectors/slhdsa_shake_256{s,f}_32_worst.rsp` from the worst-case section above (invalid, best of 2^24 candidates per layer, five per set). They run 5,999 and 12,362 hash calls at the median, at most 6,162 and 12,687 permutations: 72 to 73% of the priced ceiling. The valid vectors they were built from run about 4,600 and 9,190 permutations (54% and 52%).
+- Rust: the existing `slh-worst` mode (RustCrypto slh-dsa 0.2.0 and fips205 0.5.0). Go: a new `bench <vectors> slh-worst` mode for circl v1.6.5, paired with ECRECOVER in each of 20 rounds. Each stack is compared with its own ECRECOVER (C libsecp256k1; 36 to 54 µs in Rust, 40 to 65 µs through cgo). Both modes require the valid vectors to be accepted and the built ones rejected before timing.
+- Machines: the four 4-vCPU Google Cloud instances of the Keccak-f section. Two runs each, mean shown. Runs agree within 3%, except RustCrypto on the EPYC for 256s valid (6%) and on Sapphire Rapids for 256f worst (5%).
+
+Implied gas of the built worst case, with its ratio to the EIP's charge in brackets:
+
+| Set (charge) | Library | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---|---:|---:|---:|---:|
+| SHAKE-256s (215,700) | circl v1.6.5 | 184,600 (0.86) | 167,600 (0.78) | 217,300 (1.01) | 163,800 (0.76) |
+| | RustCrypto slh-dsa 0.2.0 | 173,200 (0.80) | 147,100 (0.68) | 179,600 (0.83) | 285,200 (1.32) |
+| | fips205 0.5.0 | 398,200 (1.85) | 362,600 (1.68) | 453,800 (2.10) | 296,600 (1.38) |
+| SHAKE-256f (447,500) | circl v1.6.5 | 379,100 (0.85) | 342,900 (0.77) | 442,400 (0.99) | 337,200 (0.75) |
+| | RustCrypto slh-dsa 0.2.0 | 360,100 (0.80) | 304,500 (0.68) | 368,600 (0.82) | 585,700 (1.31) |
+| | fips205 0.5.0 | 822,600 (1.84) | 755,900 (1.69) | 935,600 (2.09) | 612,400 (1.37) |
+
+Implied gas of the valid vectors, same runs:
+
+| Set | Library | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---|---:|---:|---:|---:|
+| SHAKE-256s | circl v1.6.5 | 138,700 | 125,700 | 163,200 | 122,700 |
+| | RustCrypto slh-dsa 0.2.0 | 129,800 | 113,200 | 136,100 | 212,500 |
+| | fips205 0.5.0 | 297,000 | 271,400 | 339,000 | 221,500 |
+| SHAKE-256f | circl v1.6.5 | 275,000 | 249,600 | 319,800 | 244,700 |
+| | RustCrypto slh-dsa 0.2.0 | 254,200 | 220,400 | 267,900 | 426,100 |
+| | fips205 0.5.0 | 597,100 | 542,600 | 677,400 | 442,400 |
+
+Readings:
+
+- Pricing at the ceiling is what makes 25.5 gas per permutation hold. With circl on all four machines and RustCrypto on the three x86 ones, the built worst case costs 0.68 to 1.01 of the charge. On Haswell with circl nothing is left over.
+- RustCrypto on the Axion is 1.3 times the charge on the built worst case, and a valid signature there already costs 0.99 (256s) and 0.95 (256f) of it. RustCrypto slh-dsa hashes through the `sha3` crate, which on this CPU picks the ARMv8 SHA-3 instructions (see the Keccak-f section); I did not profile it here.
+- fips205 is 1.4 to 2.1 times the charge on the built worst case on every machine.
+- The ceiling itself is 1.38 times the built case's permutation count. Reaching it needs a digest whose 64 digits are all zero at every layer, which 2^24 work per layer does not approach, so these figures are not scaled to it.
+
+Not measured: a client implementation, the M5 Max (under load on this day; the 15 December figures for it are in the worst-case section), proving cost, more than five built signatures per set.
+
+## ECDSA on P-384 and P-521 against P-256 and ECRECOVER (2026-12-17)
+
+For the P-384 and P-521 proof-frame verifiers of ethereum/EIPs pull request 12955. That EIP charges 63,100 and 260,600 gas: 6,900 (the `P256VERIFY` price) times the largest ratio of verification time on the curve to P-256 time in the same library, from a table measured on one core of an AMD EPYC 7B13 (the EIP's figures: largest ratios 9.1 for P-384 with OpenSSL 3.5 and 37.8 for P-521 with Go 1.24).
+
+Here: the same ratios on four other CPUs, and the direct figure, 3000 × t(verify) / t(ECRECOVER).
+
+- `nistp/` is a separate Rust crate (RustCrypto, AWS-LC through aws-lc-rs, OpenSSL through the `openssl` crate). `cargo build --release` builds OpenSSL from source with openssl-src's default configuration; `--no-default-features` links the system OpenSSL instead. `bench <vectors> nistp` in `go/` times Go's `crypto/ecdsa`.
+- Each verification takes an uncompressed public key, a 32-byte message and a fixed-width `r || s`, and includes key decoding and the hash (SHA-256, SHA-384, SHA-512). 20 random keys and signatures per curve, generated at start. Every library must accept each one and reject it with one message bit or one signature bit flipped.
+- Paired: each of 30 rounds times ECRECOVER (C libsecp256k1) and then every verification; figures are medians over rounds, mean of two runs. The two runs agree within 2% everywhere.
+- Machines: the four 4-vCPU Google Cloud instances of the Keccak-f section (Debian 12, Go 1.27.4).
+
+Verification time, with the ratio to P-256 in the same library:
+
+| Implementation | Curve | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---|---:|---:|---:|---:|
+| Go 1.27.4 `crypto/ecdsa` | P-256 | 82 µs | 77 µs | 111 µs | 72 µs |
+| | P-384 | 634 µs (7.7×) | 655 µs (8.5×) | 1077 µs (9.7×) | 584 µs (8.1×) |
+| | P-521 | 1665 µs (20.3×) | 2764 µs (35.7×) | 3244 µs (29.2×) | 1466 µs (20.3×) |
+| OpenSSL 3.0.22 (Debian 12 package) | P-256 | 80 µs | 69 µs | 106 µs | 64 µs |
+| | P-384 | 678 µs (8.4×) | 685 µs (10.0×) | 1083 µs (10.2×) | 604 µs (9.5×) |
+| | P-521 | 529 µs (6.6×) | 533 µs (7.8×) | 799 µs (7.5×) | 1395 µs (21.9×) |
+| OpenSSL 3.6.3 (openssl-src, default configuration) | P-256 | 79 µs | 68 µs | 104 µs | 63 µs |
+| | P-384 | 618 µs (7.8×) | 656 µs (9.7×) | 1006 µs (9.7×) | 559 µs (8.9×) |
+| | P-521 | 1378 µs (17.3×) | 1503 µs (22.2×) | 2263 µs (21.7×) | 1339 µs (21.3×) |
+| AWS-LC (aws-lc-rs 1.20.0) | P-256 | 70 µs | 61 µs | 92 µs | 53 µs |
+| | P-384 | 223 µs (3.2×) | 212 µs (3.5×) | 327 µs (3.6×) | 213 µs (4.0×) |
+| | P-521 | 355 µs (5.0×) | 364 µs (6.0×) | 581 µs (6.3×) | 362 µs (6.8×) |
+| RustCrypto p256 0.13.2, p384 0.13.1, p521 0.13.3 | P-256 | 245 µs | 253 µs | 353 µs | 251 µs |
+| | P-384 | 1074 µs (4.4×) | 1073 µs (4.2×) | 1594 µs (4.5×) | 950 µs (3.8×) |
+| | P-521 | 1518 µs (6.2×) | 1455 µs (5.8×) | 2358 µs (6.7×) | 1323 µs (5.3×) |
+
+Implied gas by time against ECRECOVER:
+
+| Implementation | Curve | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---|---:|---:|---:|---:|
+| Go 1.27.4 `crypto/ecdsa` | P-384 | 46,900 | 46,000 | 53,300 | 43,500 |
+| | P-521 | 123,300 | 194,200 | 160,700 | 109,200 |
+| OpenSSL 3.0.22 (Debian 12 package) | P-384 | 52,800 | 51,700 | 59,500 | 50,600 |
+| | P-521 | 41,200 | 40,200 | 43,900 | 116,700 |
+| OpenSSL 3.6.3 (openssl-src, default configuration) | P-384 | 48,200 | 49,400 | 55,400 | 46,800 |
+| | P-521 | 107,500 | 113,200 | 124,700 | 111,900 |
+| AWS-LC (aws-lc-rs 1.20.0) | P-384 | 17,400 | 16,000 | 18,100 | 17,800 |
+| | P-521 | 27,700 | 27,500 | 32,100 | 30,300 |
+| RustCrypto | P-384 | 83,700 | 80,900 | 87,600 | 79,400 |
+| | P-521 | 118,400 | 109,700 | 129,800 | 110,600 |
+
+P-256 by the same measure: 4,400 to 6,300 for Go, OpenSSL and AWS-LC, and 19,000 to 21,000 for RustCrypto (`P256VERIFY` costs 6,900).
+
+Readings:
+
+- P-384. By the EIP's rule the largest ratio here is 10.2 (OpenSSL 3.0.22 on Haswell), which gives 70,200 against the 63,100 charged. By time against ECRECOVER, Go, OpenSSL and AWS-LC are at 16,000 to 59,500, under the charge; RustCrypto is at 79,400 to 87,600, above it.
+- The ratio rule hides RustCrypto: its P-384 ratio is the second lowest (3.8 to 4.5) only because its P-256 is three to five times slower than the others'. In absolute time it is the slowest P-384 on every machine.
+- P-521. The Go ratio that sets the price reproduces on the AMD machine (35.7 on the EPYC 9B14; the EIP has 37.8 on an EPYC 7B13) but is 20 to 29 on the other three CPUs. By time against ECRECOVER nothing here is above 194,200 (Go on the EPYC), against 260,600 charged.
+- OpenSSL's P-521 depends on the build and the architecture: the Debian package verifies in 529 to 799 µs on the three x86 machines, but takes 1,395 µs on the Axion, and OpenSSL 3.6.3 in openssl-src's default configuration takes 1,339 to 2,263 µs on all four. I did not check which build options account for this. AWS-LC is the only library that is fast on P-521 everywhere (27,500 to 32,100).
+
+Not measured: the M5 Max (under load on this day), Go 1.24 and OpenSSL 3.5 (the EIP's versions), a client's own integration, the EPYC 7B13 the EIP used, invalid inputs beyond the gate.

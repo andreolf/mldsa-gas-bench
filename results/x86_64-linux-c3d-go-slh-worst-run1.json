@@ -1,0 +1,238 @@
+{
+  "arch": "amd64",
+  "go": "go1.27.4",
+  "mode": "slh-worst",
+  "os": "linux",
+  "results": [
+    {
+      "ecrecover_ns": 42196.676,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-128s",
+      "valid_gas": {
+        "median": 21614.52717270906,
+        "p05": 21361.3894523932,
+        "p95": 23995.21627900227
+      },
+      "valid_verify_ns": 303714.4,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 31209.86612856889,
+        "p05": 30935.395735611,
+        "p95": 31351.168483140424
+      },
+      "worst_over_valid": 1.4418259908803233,
+      "worst_verify_ns": 438892.6
+    },
+    {
+      "ecrecover_ns": 42589.084,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-128f",
+      "valid_gas": {
+        "median": 62334.9010350156,
+        "p05": 57731.14961169053,
+        "p95": 63020.87681157645
+      },
+      "valid_verify_ns": 883741.3,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 91922.35033747143,
+        "p05": 85281.50473320867,
+        "p95": 92495.19011199498
+      },
+      "worst_over_valid": 1.477218196880306,
+      "worst_verify_ns": 1303327.9
+    },
+    {
+      "ecrecover_ns": 42655.244,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-192s",
+      "valid_gas": {
+        "median": 39408.92761937532,
+        "p05": 36521.01817577978,
+        "p95": 40005.65597561503
+      },
+      "valid_verify_ns": 560045.8,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 52189.677083659284,
+        "p05": 48786.163517082176,
+        "p95": 53006.24671861718
+      },
+      "worst_over_valid": 1.3220206325489043,
+      "worst_verify_ns": 741949.1
+    },
+    {
+      "ecrecover_ns": 42642.724,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-192f",
+      "valid_gas": {
+        "median": 104936.77302727272,
+        "p05": 102599.05723812031,
+        "p95": 106770.60008692232
+      },
+      "valid_verify_ns": 1491353.2,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 144480.58979486895,
+        "p05": 139568.9061413507,
+        "p95": 146586.45862462773
+      },
+      "worst_over_valid": 1.375660324471717,
+      "worst_verify_ns": 2057928.1
+    },
+    {
+      "ecrecover_ns": 42605.684,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-256s",
+      "valid_gas": {
+        "median": 53170.94695788074,
+        "p05": 46089.83468422091,
+        "p95": 53785.48060167213
+      },
+      "valid_verify_ns": 754676.1,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 68621.02568732559,
+        "p05": 59453.29793588993,
+        "p95": 69191.84552350425
+      },
+      "worst_over_valid": 1.2892664908926088,
+      "worst_verify_ns": 974125.5
+    },
+    {
+      "ecrecover_ns": 43000.704,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHA2-256f",
+      "valid_gas": {
+        "median": 98689.32145855101,
+        "p05": 88674.13897933441,
+        "p95": 100291.58744992068
+      },
+      "valid_verify_ns": 1415014.1,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 131915.43650380103,
+        "p05": 118433.00327358393,
+        "p95": 135203.57652198276
+      },
+      "worst_over_valid": 1.335598006778333,
+      "worst_verify_ns": 1895254.9
+    },
+    {
+      "ecrecover_ns": 42435.564,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-128s",
+      "valid_gas": {
+        "median": 60516.71261444141,
+        "p05": 59321.685039802214,
+        "p95": 61056.40405605057
+      },
+      "valid_verify_ns": 856825.2,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 88452.35175387064,
+        "p05": 85606.66804617312,
+        "p95": 89190.36202979276
+      },
+      "worst_over_valid": 1.460786356627142,
+      "worst_verify_ns": 1249398.9
+    },
+    {
+      "ecrecover_ns": 42801.204,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-128f",
+      "valid_gas": {
+        "median": 177221.1596809568,
+        "p05": 164180.91921204148,
+        "p95": 178110.49478966408
+      },
+      "valid_verify_ns": 2519755.7,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 261395.11299586785,
+        "p05": 242018.86692863656,
+        "p95": 262589.56931006955
+      },
+      "worst_over_valid": 1.4790350484052655,
+      "worst_verify_ns": 3724683.6
+    },
+    {
+      "ecrecover_ns": 43601.784,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-192s",
+      "valid_gas": {
+        "median": 89200.72179970765,
+        "p05": 81820.92417191884,
+        "p95": 93378.54466798795
+      },
+      "valid_verify_ns": 1268728.9,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 119542.62251723337,
+        "p05": 109829.73657762464,
+        "p95": 122224.17301279528
+      },
+      "worst_over_valid": 1.3580903002399005,
+      "worst_verify_ns": 1722047.5
+    },
+    {
+      "ecrecover_ns": 43032.05,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-192f",
+      "valid_gas": {
+        "median": 257700.41864145442,
+        "p05": 242216.2555243478,
+        "p95": 260641.84444337184
+      },
+      "valid_verify_ns": 3685715.5,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 359596.84046853177,
+        "p05": 333340.5166787588,
+        "p95": 363366.23046794196
+      },
+      "worst_over_valid": 1.3945760050893838,
+      "worst_verify_ns": 5147246.4
+    },
+    {
+      "ecrecover_ns": 43174.83,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-256s",
+      "valid_gas": {
+        "median": 126080.1155843365,
+        "p05": 118236.41102165318,
+        "p95": 128055.94089885314
+      },
+      "valid_verify_ns": 1817099.9,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 168118.09102664675,
+        "p05": 157501.39713978273,
+        "p95": 169817.60969521123
+      },
+      "worst_over_valid": 1.3351406052800179,
+      "worst_verify_ns": 2424286
+    },
+    {
+      "ecrecover_ns": 43826.352,
+      "lib": "cloudflare/circl v1.6.5",
+      "scheme": "SLH-DSA-SHAKE-256f",
+      "valid_gas": {
+        "median": 248040.8691163484,
+        "p05": 230431.25771739247,
+        "p95": 254551.33247662347
+      },
+      "valid_verify_ns": 3611409,
+      "vectors": 5,
+      "worst_gas": {
+        "median": 341286.16280130344,
+        "p05": 319257.21357658744,
+        "p95": 348745.1241959859
+      },
+      "worst_over_valid": 1.3758326937646577,
+      "worst_verify_ns": 4974673.2
+    }
+  ],
+  "rounds": 20,
+  "stack": "go"
+}
