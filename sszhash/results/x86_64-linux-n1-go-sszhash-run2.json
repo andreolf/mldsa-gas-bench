@@ -1,0 +1,38 @@
+{
+  "arch": "amd64",
+  "go": "go1.27.4",
+  "layers_per_sample": 20,
+  "nodes_per_layer": 1024,
+  "os": "linux",
+  "rounds": 31,
+  "rows": [
+    {
+      "hash": "SHA-256 64-\u003e32",
+      "impl": "crypto/sha256, one node per call",
+      "ns_per_node": 519.48408203125,
+      "ratio_to_gohashtree": 5.2932653408159,
+      "ratio_to_sha256_single": 1
+    },
+    {
+      "hash": "SHA-256 64-\u003e32",
+      "impl": "gohashtree (several nodes per call)",
+      "ns_per_node": 98.62880859375,
+      "ratio_to_gohashtree": 1,
+      "ratio_to_sha256_single": 0.18891930323029313
+    },
+    {
+      "hash": "SHAKE256/320 80-\u003e40",
+      "impl": "crypto/sha3 SHAKE256, one node per call",
+      "ns_per_node": 586.951513671875,
+      "ratio_to_gohashtree": 5.916819592802226,
+      "ratio_to_sha256_single": 1.119958345611593
+    },
+    {
+      "hash": "SHAKE256/320 80-\u003e40",
+      "impl": "golang.org/x/crypto/sha3 SHAKE256, one node per call",
+      "ns_per_node": 595.437841796875,
+      "ratio_to_gohashtree": 6.045236298613856,
+      "ratio_to_sha256_single": 1.1382672819284343
+    }
+  ]
+}
