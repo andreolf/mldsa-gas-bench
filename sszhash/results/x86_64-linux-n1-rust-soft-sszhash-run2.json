@@ -1,0 +1,14 @@
+{
+  "arch": "x86_64", "os": "linux", "cpu_features": ["avx2"],
+  "keccak_backend_forced_soft": true,
+  "nodes_per_layer": 1024, "layers_per_sample": 20, "rounds": 31,
+  "rows": [
+    {"hash": "SHA-256 64->32", "impl": "sha2 crate, one node per call", "ns_per_node": 770.53, "ratio_to_sha2_single": 1.000, "ratio_to_hashtree": 7.871},
+    {"hash": "SHA-256 64->32", "impl": "hashtree (several nodes per call)", "ns_per_node": 97.70, "ratio_to_sha2_single": 0.127, "ratio_to_hashtree": 1.000},
+    {"hash": "SHAKE256/320 80->40", "impl": "RustCrypto shake crate, one node per call", "ns_per_node": 652.27, "ratio_to_sha2_single": 0.848, "ratio_to_hashtree": 6.680},
+    {"hash": "SHAKE256/320 80->40", "impl": "keccak crate permutation, one node per call", "ns_per_node": 626.34, "ratio_to_sha2_single": 0.815, "ratio_to_hashtree": 6.403},
+    {"hash": "SHAKE256/320 80->40", "impl": "tiny-keccak, one node per call", "ns_per_node": 660.54, "ratio_to_sha2_single": 0.856, "ratio_to_hashtree": 6.734},
+    {"hash": "SHAKE256/320 80->40", "impl": "libcrux-sha3 portable, one node per call", "ns_per_node": 679.57, "ratio_to_sha2_single": 0.884, "ratio_to_hashtree": 6.956},
+    {"hash": "SHAKE256/320 80->40", "impl": "libcrux-sha3 avx2::x4 (4 nodes per call)", "ns_per_node": 181.11, "ratio_to_sha2_single": 0.235, "ratio_to_hashtree": 1.846}
+  ]
+}

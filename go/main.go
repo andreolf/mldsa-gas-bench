@@ -211,6 +211,10 @@ func main() {
 	if len(os.Args) > 1 {
 		dir = os.Args[1]
 	}
+	if len(os.Args) > 2 && os.Args[2] == "sszhash" {
+		sszhash()
+		return
+	}
 	if len(os.Args) > 2 && os.Args[2] == "keccakf" {
 		ec := genEC(100)
 		for i := range ec {

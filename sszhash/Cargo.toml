@@ -1,0 +1,26 @@
+[package]
+name = "sszhash-bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sha2 = "0.11"
+shake = "0.1"
+keccak = "0.2.4"
+tiny-keccak = { version = "2.0.2", features = ["shake"] }
+hashtree-rs = "0.2.6"
+rand = "0.8"
+
+[target.'cfg(target_arch = "x86_64")'.dependencies]
+libcrux-sha3 = { version = "0.0.13", features = ["simd256"] }
+
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+libcrux-sha3 = { version = "0.0.13", features = ["simd128"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(keccak_backend, values("soft"))'] }

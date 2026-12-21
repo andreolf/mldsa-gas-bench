@@ -454,3 +454,13 @@ Readings:
 - OpenSSL's P-521 depends on the build and the architecture: the Debian package verifies in 529 to 799 µs on the three x86 machines, but takes 1,395 µs on the Axion, and OpenSSL 3.6.3 in openssl-src's default configuration takes 1,339 to 2,263 µs on all four. I did not check which build options account for this. AWS-LC is the only library that is fast on P-521 everywhere (27,500 to 32,100).
 
 Not measured: the M5 Max (under load on this day), Go 1.24 and OpenSSL 3.5 (the EIP's versions), a client's own integration, the EPYC 7B13 the EIP used, invalid inputs beyond the gate.
+
+## One SSZ Merkle node: SHA-256 against SHAKE256/320, EIP-8526 (2026-12-20)
+
+In `sszhash/` (its README has the method and the full table). EIP-8526 says a SHAKE256/320 node is slower than a SHA-256 node on CPUs with SHA-256 instructions and that hashing several nodes per call can narrow the gap. Measured on the M5 Max, Sapphire Rapids, EPYC 9B14, Haswell and Axion, one layer of 1,024 nodes, two runs agreeing within 3.2%:
+
+- One node per call, fastest Rust library of each: SHAKE256/320 costs 3.7, 2.5, 2.7, 0.65 and 3.6 times SHA-256 (the 0.65 is Haswell, which has no SHA instructions).
+- Several nodes per call, libcrux-sha3 (4-way AVX2, 2-way NEON) against hashtree: 2.1, 2.5, 3.5, 1.8 and 5.2 times. Batching narrows the gap only on the M5 Max, because SHA-256 gains from batching as well.
+- Go as shipped (`crypto/sha3` against gohashtree): 4.2 to 11 times.
+
+Not measured: 8-way AVX-512 Keccak, trees larger than the cache, multi-threading, other client languages.
