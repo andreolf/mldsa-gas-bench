@@ -43,7 +43,18 @@ Nanoseconds per node.
 - On the Axion the libraries that use the ARMv8 SHA-3 instructions are the slow ones again: the `shake` crate default build takes 537 ns against 268 to 293 ns for portable code, and the two-way NEON code (240 ns) is only 1.1 to 1.2 times faster than one portable call. Same finding as in `../statetree/`.
 - A 40-byte chunk holds 25% more packed data than a 32-byte one, so for lists and vectors of basic values the cost per byte of data is 0.8 times the ratios above. For containers and lists of composites the node count is the same.
 
-An 8-way AVX-512 Keccak would lower the batched SHAKE figures on Sapphire Rapids and EPYC; it was not measured.
+## Correction, 2026-12-23: keccaktree
+
+The second point above holds for libcrux-sha3 only. etan-status answered in the EIP-8526 thread (https://ethereum-magicians.org/t/30554/5) with a program that times pk910/keccaktree against hashtree, choosing the fastest kernel of each. Run unmodified on the same five machines (six runs each, within 3%), SHAKE256/320 over SHA-256 is:
+
+| | M5 Max | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---:|---:|---:|---:|---:|
+| One node per call | 3.9x | 3.7x | 5.0x | 0.87x | 4.3x |
+| All 1,024 in one call | 1.33x | 1.56x | 1.46x | 1.50x | 2.55x |
+| SHAKE256/320 ns per node, batched (keccaktree) | 40 | 50 | 48 | 147 | 118 |
+| SHA-256 ns per node, batched (fastest hashtree kernel) | 30 | 32 | 33 | 98 | 46 |
+
+So with keccaktree, hashing several nodes per call narrows the gap on all four machines that have SHA-256 instructions, to 1.3 to 1.6 times except on Axion (2.55). Two more corrections to the table above: on Sapphire Rapids hashtree's AVX-512 kernel does 32 ns per node, half the 64 ns listed (which matches its SHA-NI kernel); and keccaktree has Go bindings, which were not timed, so the Go point is about the libraries tested. Outputs, commits and the kernels chosen are in `../results/keccaktree/`.
 
 ## Reproduce
 

@@ -1,0 +1,21 @@
+Apple M5 Max
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+PICK S1=sha_x1 K1=sha3_x2 SN=sha_x1 KN=sha3_x3r
+RUN 1
+ns per node, median: S1 29.8, K1 116.1, SN 29.8, KN 39.5
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.91, all in one call 1.33
+RUN 2
+ns per node, median: S1 29.5, K1 116.4, SN 29.4, KN 39.4
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.93, all in one call 1.34
+RUN 3
+ns per node, median: S1 29.5, K1 116.9, SN 29.5, KN 39.5
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.97, all in one call 1.34
+RUN 4
+ns per node, median: S1 29.9, K1 116.5, SN 29.8, KN 39.6
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.90, all in one call 1.33
+RUN 5
+ns per node, median: S1 29.9, K1 116.5, SN 29.5, KN 39.6
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.91, all in one call 1.34
+RUN 6
+ns per node, median: S1 29.9, K1 116.6, SN 29.7, KN 39.6
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.92, all in one call 1.34

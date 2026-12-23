@@ -1,0 +1,47 @@
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Platinum 8481C CPU @ 2.70GHz
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single ssbd ibrs 
+Debian clang version 14.0.6
+fccdfea298c6215cc2dc3ae63df67533924c7f188fc08e3522c7f664f40aa22c  layer.c
+hashtree/build/lib/libhashtree.a
+keccaktree/build/lib/libkeccaktree.a
+S sse_x1 ns per node, median: S1 410.8, K1 257.3, SN 409.2, KN 255.2
+S avx_x1 ns per node, median: S1 411.4, K1 257.8, SN 410.1, KN 256.2
+S avx_x4 ns per node, median: S1 411.6, K1 257.8, SN 174.2, KN 255.8
+S avx2_x8 ns per node, median: S1 411.8, K1 257.5, SN 87.4, KN 255.4
+S avx512_x16 ns per node, median: S1 413.9, K1 257.7, SN 32.1, KN 256.1
+S shani_x2 ns per node, median: S1 70.3, K1 257.2, SN 64.4, KN 255.2
+K avx512_x8 ns per node, median: S1 411.4, K1 257.8, SN 409.4, KN 49.7
+K avx512_x9 ns per node, median: S1 411.7, K1 258.1, SN 409.0, KN 76.0
+K avx512vl_x4 ns per node, median: S1 410.9, K1 257.2, SN 409.3, KN 64.5
+K avx512_x8d ns per node, median: S1 411.5, K1 257.4, SN 408.9, KN 51.7
+K avx512_x9d ns per node, median: S1 411.7, K1 257.7, SN 409.3, KN 70.7
+K avx512vl_x4d ns per node, median: S1 411.2, K1 257.2, SN 409.5, KN 67.0
+K avx2_x4 ns per node, median: S1 411.7, K1 258.1, SN 409.0, KN 129.8
+K avx2_x8 ns per node, median: S1 411.0, K1 257.3, SN 409.5, KN 124.0
+K avx2_x9 ns per node, median: S1 411.6, K1 258.3, SN 409.1, KN 143.6
+K avx2_x10 ns per node, median: S1 411.2, K1 258.1, SN 409.1, KN 158.9
+K avx2_x5 ns per node, median: S1 411.2, K1 257.4, SN 409.1, KN 147.1
+K avx2_x6 ns per node, median: S1 411.4, K1 257.2, SN 409.2, KN 202.2
+K avx2_x2 ns per node, median: S1 411.3, K1 257.8, SN 409.0, KN 284.6
+K avx2_hybrid ns per node, median: S1 411.2, K1 257.9, SN 409.2, KN 124.0
+K x86_x1 ns per node, median: S1 410.9, K1 257.6, SN 409.4, KN 255.7
+PICK S1=shani_x2 K1=avx512vl_x4 SN=avx512_x16 KN=avx512_x8
+RUN 1
+ns per node, median: S1 70.4, K1 257.7, SN 31.9, KN 49.7
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.67, all in one call 1.56
+RUN 2
+ns per node, median: S1 70.5, K1 257.3, SN 32.0, KN 49.7
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.66, all in one call 1.55
+RUN 3
+ns per node, median: S1 70.1, K1 257.5, SN 32.0, KN 49.7
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.68, all in one call 1.56
+RUN 4
+ns per node, median: S1 68.9, K1 257.6, SN 31.9, KN 49.8
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.74, all in one call 1.56
+RUN 5
+ns per node, median: S1 68.9, K1 257.3, SN 31.9, KN 49.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.73, all in one call 1.57
+RUN 6
+ns per node, median: S1 70.7, K1 257.3, SN 32.0, KN 49.6
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 3.65, all in one call 1.55

@@ -1,0 +1,35 @@
+CPU(s):                                  4
+Model name:                              Neoverse-V2
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh rng bti
+Debian clang version 14.0.6
+fccdfea298c6215cc2dc3ae63df67533924c7f188fc08e3522c7f664f40aa22c  layer.c
+hashtree/build/lib/libhashtree.a
+keccaktree/build/lib/libkeccaktree.a
+S neon_x1 ns per node, median: S1 344.2, K1 210.9, SN 341.6, KN 139.0
+S neon_x4 ns per node, median: S1 345.6, K1 210.9, SN 179.7, KN 138.9
+S sha_x1 ns per node, median: S1 48.6, K1 210.9, SN 46.3, KN 138.9
+K neon_x2 ns per node, median: S1 344.4, K1 419.6, SN 341.7, KN 209.5
+K sha3_x2 ns per node, median: S1 344.4, K1 500.8, SN 341.7, KN 250.1
+K scalar_x1 ns per node, median: S1 344.3, K1 210.9, SN 341.4, KN 208.4
+K sha3_x3 ns per node, median: S1 344.4, K1 211.0, SN 341.6, KN 118.0
+K sha3_x3r ns per node, median: S1 344.6, K1 501.3, SN 341.6, KN 167.2
+K neon_x3 ns per node, median: S1 344.5, K1 210.9, SN 341.6, KN 138.9
+PICK S1=sha_x1 K1=scalar_x1 SN=sha_x1 KN=sha3_x3
+RUN 1
+ns per node, median: S1 48.6, K1 210.9, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.34, all in one call 2.55
+RUN 2
+ns per node, median: S1 48.6, K1 211.0, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.35, all in one call 2.55
+RUN 3
+ns per node, median: S1 48.5, K1 210.9, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.34, all in one call 2.55
+RUN 4
+ns per node, median: S1 48.5, K1 210.9, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.34, all in one call 2.55
+RUN 5
+ns per node, median: S1 48.6, K1 210.9, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.34, all in one call 2.55
+RUN 6
+ns per node, median: S1 48.6, K1 210.8, SN 46.3, KN 117.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 4.34, all in one call 2.55

@@ -1,0 +1,47 @@
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm invpcid_single pti ssbd ibrs ibpb stibp
+Debian clang version 14.0.6
+fccdfea298c6215cc2dc3ae63df67533924c7f188fc08e3522c7f664f40aa22c  layer.c
+hashtree/build/lib/libhashtree.a
+keccaktree/build/lib/libkeccaktree.a
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+Illegal instruction
+S sse_x1 ns per node, median: S1 487.6, K1 421.4, SN 485.6, KN 420.7
+S avx_x1 ns per node, median: S1 491.1, K1 423.6, SN 485.4, KN 422.7
+S avx_x4 ns per node, median: S1 487.8, K1 422.9, SN 185.8, KN 420.8
+S avx2_x8 ns per node, median: S1 491.3, K1 424.6, SN 98.1, KN 420.8
+K avx2_x4 ns per node, median: S1 487.6, K1 421.7, SN 484.2, KN 149.5
+K avx2_x8 ns per node, median: S1 488.7, K1 426.7, SN 486.0, KN 153.5
+K avx2_x9 ns per node, median: S1 488.9, K1 424.8, SN 484.9, KN 178.9
+K avx2_x10 ns per node, median: S1 488.7, K1 424.8, SN 485.7, KN 207.0
+K avx2_x5 ns per node, median: S1 488.3, K1 422.5, SN 486.1, KN 206.8
+K avx2_x6 ns per node, median: S1 487.7, K1 424.5, SN 485.0, KN 296.7
+K avx2_x2 ns per node, median: S1 487.3, K1 425.8, SN 486.0, KN 261.2
+K x86_x1 ns per node, median: S1 487.9, K1 422.1, SN 484.8, KN 420.2
+PICK S1=sse_x1 K1=avx2_x4 SN=avx2_x8 KN=avx2_x4
+RUN 1
+ns per node, median: S1 492.2, K1 422.9, SN 98.0, KN 146.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.86, all in one call 1.51
+RUN 2
+ns per node, median: S1 490.3, K1 421.9, SN 97.8, KN 147.4
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.86, all in one call 1.50
+RUN 3
+ns per node, median: S1 488.7, K1 423.5, SN 98.3, KN 147.1
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.87, all in one call 1.51
+RUN 4
+ns per node, median: S1 489.3, K1 422.3, SN 98.4, KN 146.9
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.86, all in one call 1.50
+RUN 5
+ns per node, median: S1 491.0, K1 425.0, SN 98.4, KN 147.5
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.87, all in one call 1.50
+RUN 6
+ns per node, median: S1 492.2, K1 424.3, SN 98.4, KN 147.7
+SHAKE256/320 over SHA-256, median of the rounds' ratios: one per call 0.86, all in one call 1.50
