@@ -467,3 +467,36 @@ In `sszhash/` (its README has the method and the full table). EIP-8526 says a SH
 The Go figure is for the libraries named; keccaktree has Go bindings, which were not timed.
 
 Not measured: keccaktree's Go bindings, trees larger than the cache, multi-threading, other client languages.
+
+## What one proof costs under EIP-8141, and how many fit the public mempool (2026-12-25)
+
+Question: what does a frame transaction with one proof cost for each signature scheme that has a native verifier or a proposal for one, and how many proof frames fit under the public mempool's validation cap? This is arithmetic on the EIPs' constants, not a timing. It is the table from https://ethresear.ch/t/26501 with two rows (ML-DSA-65, SLH-DSA-SHA2-128s) and the last column added in https://ethresear.ch/t/26501/9.
+
+Basis: EIP-8141 in ethereum/EIPs master at `ab15ef2315` (2026-12-24). A frame transaction pays the larger of two amounts:
+
+- standard side: `FRAME_TX_INTRINSIC_COST` (9,000), 16 gas per proof byte, and the verifier's charge;
+- floor side: 9,000 plus a rate per proof byte. The rate is 64, except 48 (`PROOF_FLOOR_GAS_PER_BYTE`) for the proofs of EIP-8141's own two verifiers, secp256k1 and leanSPHINCS. No other verifier EIP states a rate, so for the other rows the 48 column is what the fee would be if that rate were extended to them.
+
+The public mempool admits a transaction only if the execution limits of its validation prefix sum to at most `MAX_VERIFY_GAS` (100,000). The prefix is the proof frames, an optional expiry frame, an optional deploy frame and the sender's `VERIFY` frame. Frame data does not count. The last column is 100,000 divided by the charge plus the 100 gas a proof frame pays to enter its verifier, rounded down, before anything is left for the `VERIFY` frame or a deploy frame. The 100 is my reading of the access rule (protocol verifiers are warm for the proof frame).
+
+| Scheme | Proof bytes | Verification charge | Gas at 64 per proof byte | Gas at 48 | What sets the fee | Proof frames under `MAX_VERIFY_GAS` |
+|---|---:|---:|---:|---:|---|---:|
+| secp256k1 (EIP-8141) | 65 | 3,000 | n/a | 13,040 | verification | 32 |
+| P-384 (EIPs PR 12955) | 282 | 63,100 | 76,612 | 76,612 | verification | 1 |
+| P-521 (PR 12955) | 370 | 260,600 | 275,520 | 275,520 | verification | 0 |
+| ML-DSA-44 (PR 12902) | 3,732 | not set; 10,000 assumed | 247,848 | 188,136 | bytes | 9 |
+| ML-DSA-65 | 5,261 | no verifier EIP; 17,000 is EIP-8051's precompile price | 345,704 | 261,528 | bytes | 5 |
+| leanSPHINCS (EIP-8141) | 6,772 | 23,500 | n/a | 334,056 | bytes | 4 |
+| SLH-DSA-SHA2-128s | 7,888 | no verifier EIP; 230,000 is EIP-8538's precompile base | 513,832 | 387,624 | bytes | 0 |
+| SLH-DSA-SHAKE-256s (PR 12945) | 29,856 | 215,700 | 1,919,784 | 1,442,088 | bytes | 0 |
+| SLH-DSA-SHAKE-256f (PR 12945) | 49,920 | 447,500 | 3,203,880 | 2,405,160 | bytes | 0 |
+
+Sizes and charges are the EIPs' own figures. ML-DSA-65 is a 3,309-byte signature plus a 1,952-byte key; SLH-DSA-SHA2-128s is a 7,856-byte signature plus a 32-byte key (386,088 at the 48 rate without the key). P-384 and P-521 bytes are the frame data PR 12955 states, which includes the claim.
+
+- For every post-quantum row the fee is set by bytes. The verification charge barely moves the fee, but it is exactly what the mempool cap counts, so it sets how many signers fit: 9, 5 and 4 proof frames for ML-DSA-44, ML-DSA-65 and leanSPHINCS.
+- SLH-DSA-SHA2-128s at 230,000 does not fit the cap at all, like P-521 and the two SHAKE sets. By time, the built worst case for 128s (result files `*slh-worst*`) is 15,300 to 33,500 implied gas on the machines with SHA instructions for RustCrypto and circl, and at most 83,700 without them (circl on Haswell; RustCrypto 75,600). A charge that covers those would let one proof in. fips205, which appears not to use the SHA-2 instructions, is at 147,400 on Haswell, 140,200 to 143,800 on the M5 Max and 93,700 on the Axion; a charge that covers it on Haswell or the M5 Max would not fit the cap.
+- The slowest ML-DSA-65 timing here among default builds is 15,500 to 16,600 implied gas (circl on the M5 Max), against the 17,000 used. Go `crypto/mldsa` built with `-tags purego` is about 18,400.
+
+Not included: the sender's `VERIFY` frame, a deploy frame, the value transfer, per-frame cost, state gas, tip. Not measured: ML-DSA-65 or SLH-DSA-SHA2-128s as proof-frame verifiers (their charges here are precompile prices from other EIPs), and the execution gas of the `VERIFY` frame for each account type. The table goes stale when EIP-8141's constants change.
+
+Reproduce: `python3 analysis/frame_tx_cost.py` prints the table's numbers.
