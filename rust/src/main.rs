@@ -3,6 +3,7 @@
 //! as revm computes it, and derives implied gas = 3000 * t(ML-DSA) / t(ECRECOVER).
 mod keccakf;
 mod leansphincs;
+mod leanxmss;
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -532,6 +533,197 @@ fn lean(dir: &str) {
     println!("  ]\n}}");
 }
 
+// ---- leanXMSS (the consensus-layer scheme of EIP-8530 / EIP-8558), four Keccak-256 back ends ----
+/// Keccak-256 as a sponge written here over the RustCrypto `keccak` permutation (ARMv8 SHA-3,
+/// AVX-512 or AVX2 picked at run time): no hasher object, one permutation per 136-byte block.
+fn k_perm(x: &[u8]) -> [u8; 32] {
+    let mut s = [0u64; 25];
+    let mut out = [0u8; 32];
+    keccak::Keccak::new().with_f1600(|f| {
+        let absorb = |s: &mut [u64; 25], b: &[u8]| {
+            for (l, c) in s.iter_mut().zip(b.chunks_exact(8)) {
+                *l ^= u64::from_le_bytes(c.try_into().unwrap());
+            }
+        };
+        let mut blocks = x.chunks_exact(136);
+        for b in &mut blocks {
+            absorb(&mut s, b);
+            f(&mut s);
+        }
+        let rem = blocks.remainder();
+        let mut last = [0u8; 136];
+        last[..rem.len()].copy_from_slice(rem);
+        last[rem.len()] ^= 0x01;
+        last[135] ^= 0x80;
+        absorb(&mut s, &last);
+        f(&mut s);
+    });
+    for (c, l) in out.chunks_exact_mut(8).zip(&s) {
+        c.copy_from_slice(&l.to_le_bytes());
+    }
+    out
+}
+fn xmss_tiny(v: &L) -> bool {
+    leanxmss::verify(k_tiny, &v.pk, &v.msg, &v.sig).0
+}
+fn xmss_sha3(v: &L) -> bool {
+    leanxmss::verify(k_sha3, &v.pk, &v.msg, &v.sig).0
+}
+fn xmss_asm(v: &L) -> bool {
+    leanxmss::verify(k_asm, &v.pk, &v.msg, &v.sig).0
+}
+fn xmss_perm(v: &L) -> bool {
+    leanxmss::verify(k_perm, &v.pk, &v.msg, &v.sig).0
+}
+fn load_l(path: &str) -> Vec<L> {
+    let s = std::fs::read_to_string(path).expect("vector file");
+    let (mut all, mut name, mut accept, mut pk, mut msg) = (Vec::new(), String::new(), false, Vec::new(), Vec::new());
+    for l in s.lines() {
+        if let Some((k, v)) = l.split_once(" = ") {
+            match k {
+                "name" => name = v.to_string(),
+                "expect" => accept = v == "accept",
+                "pk" => pk = hex::decode(v).unwrap(),
+                "msg" => msg = hex::decode(v).unwrap(),
+                "sm" => all.push(L { name: name.clone(), accept, pk: pk.clone(), msg: msg.clone(), sig: hex::decode(v).unwrap() }),
+                _ => {}
+            }
+        }
+    }
+    all
+}
+/// Reference vectors for correctness; 256 signatures by 256 keys (one slot of EIP-8558
+/// attesters) for timing, against ECRECOVER and against BLS (blst) on the same machine.
+fn xmss(dir: &str) {
+    const CALLS: u32 = 114; // 1 digest + 80 chain steps + 1 WOTS public key + 32 tree nodes
+    const PERMS: f64 = 126.0; // the WOTS public key hash absorbs 1,642 bytes: 13 blocks
+    let reference = load_l(&format!("{dir}/leanxmss_160.rsp"));
+    let slot = load_l(&format!("{dir}/leanxmss_160_slot.rsp"));
+    assert!(slot.len() == 256 && slot.iter().all(|v| v.accept));
+    assert!(k_perm(b"") == k_sha3(b"") && k_perm(&[7u8; 136]) == k_sha3(&[7u8; 136]) && k_perm(&[9u8; 1642]) == k_sha3(&[9u8; 1642]));
+    let libs: [(&str, fn(&L) -> bool, leanxmss::Kf); 4] = [
+        ("tiny-keccak 2", xmss_tiny, k_tiny),
+        ("RustCrypto sha3 0.12", xmss_sha3, k_sha3),
+        ("keccak-asm 0.1.9", xmss_asm, k_asm),
+        ("RustCrypto keccak 0.2 permutation, sponge written here", xmss_perm, k_perm),
+    ];
+    // Rejected after the full work: the last byte of the path flipped (the digest does not cover it).
+    let late: Vec<L> = slot
+        .iter()
+        .map(|v| {
+            let mut sig = v.sig.clone();
+            *sig.last_mut().unwrap() ^= 1;
+            L { name: v.name.clone(), accept: false, pk: v.pk.clone(), msg: v.msg.clone(), sig }
+        })
+        .collect();
+    // Rejected at the digit sum, after one hash: one bit of the message flipped.
+    let early: Vec<L> = slot
+        .iter()
+        .map(|v| {
+            let mut msg = v.msg.clone();
+            msg[0] ^= 1;
+            L { name: v.name.clone(), accept: false, pk: v.pk.clone(), msg, sig: v.sig.clone() }
+        })
+        .filter(|v| leanxmss::verify(k_sha3, &v.pk, &v.msg, &v.sig) == (false, 1))
+        .collect();
+    let mut ref_calls = Vec::new();
+    for (lib, _, k) in libs {
+        for v in &reference {
+            let (ok, n) = leanxmss::verify(k, &v.pk, &v.msg, &v.sig);
+            assert!(ok == v.accept, "{lib}: wrong result on {}", v.name);
+            assert!(!ok || n == CALLS);
+            if lib == libs[0].0 {
+                ref_calls.push((v.name.clone(), v.accept, n));
+            }
+        }
+        assert!(slot.iter().all(|v| leanxmss::verify(k, &v.pk, &v.msg, &v.sig) == (true, CALLS)), "{lib}: slot set");
+        assert!(late.iter().all(|v| leanxmss::verify(k, &v.pk, &v.msg, &v.sig) == (false, CALLS)), "{lib}: late set");
+        assert!(early.iter().all(|v| leanxmss::verify(k, &v.pk, &v.msg, &v.sig) == (false, 1)), "{lib}: early set");
+    }
+
+    // BLS as validators use it today (min-pk, proof-of-possession ciphersuite). Public keys are
+    // decoded and checked once, outside the timing, as a client's key cache does.
+    use blst::min_pk::{AggregateSignature, PublicKey, SecretKey, Signature};
+    const DST: &[u8] = b"BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_";
+    let bmsg: [u8; 32] = rand::random();
+    let sks: Vec<SecretKey> = (0..256).map(|_| SecretKey::key_gen(&rand::random::<[u8; 32]>(), &[]).unwrap()).collect();
+    let pks: Vec<PublicKey> = sks.iter().map(|k| k.sk_to_pk()).collect();
+    let sigs: Vec<Signature> = sks.iter().map(|k| k.sign(&bmsg, DST, &[])).collect();
+    let agg = AggregateSignature::aggregate(&sigs.iter().collect::<Vec<_>>(), true).unwrap().to_signature();
+    let pk_refs: Vec<&PublicKey> = pks.iter().collect();
+    let ok = blst::BLST_ERROR::BLST_SUCCESS;
+    assert!(sigs[0].verify(true, &bmsg, DST, &[], &pks[0], false) == ok && agg.fast_aggregate_verify(true, &bmsg, DST, &pk_refs) == ok);
+
+    let ec = gen_ec(100);
+    assert!(ec.iter().all(ec_c));
+    let rounds = 30;
+    let once = |items: &[L], f: fn(&L) -> bool, reps: usize, want: bool| {
+        let t = Instant::now();
+        for _ in 0..reps {
+            for it in items {
+                assert!(black_box(f(black_box(it))) == want);
+            }
+        }
+        t.elapsed().as_nanos() as f64 / (items.len() * reps) as f64
+    };
+    let med = |x: &Vec<f64>, q: f64| {
+        let mut s = x.clone();
+        s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        s[(q * (s.len() - 1) as f64 + 0.5) as usize]
+    };
+    let q3 = |x: &Vec<f64>| format!("{{\"p05\": {:.0}, \"median\": {:.0}, \"p95\": {:.0}}}", med(x, 0.05), med(x, 0.5), med(x, 0.95));
+    // Paired: ECRECOVER and each back end are timed back to back in every round.
+    let mut rows: Vec<[Vec<f64>; 5]> = libs.iter().map(|_| Default::default()).collect();
+    let (mut b_single, mut b_agg, mut b_ec): (Vec<f64>, Vec<f64>, Vec<f64>) = Default::default();
+    for r in 0..rounds + 3 {
+        for (i, (_, f, _)) in libs.iter().enumerate() {
+            let e = bench(&ec, ec_c, 1, 10);
+            let a = once(&slot, *f, 4, true); // 1,024 verifications: a full block under EIP-8558
+            let b = once(&late, *f, 2, false);
+            let c = once(&early, *f, 20, false);
+            if r >= 3 {
+                for (k, v) in [e, a, b, c, 3000.0 * a / e].into_iter().enumerate() {
+                    rows[i][k].push(v);
+                }
+            }
+        }
+        let e = bench(&ec, ec_c, 1, 10);
+        let t = Instant::now();
+        for (s, p) in sigs.iter().zip(&pks) {
+            assert!(black_box(s.verify(true, black_box(&bmsg), DST, &[], p, false)) == ok);
+        }
+        let single = t.elapsed().as_nanos() as f64 / 256.0;
+        let t = Instant::now();
+        for _ in 0..5 {
+            assert!(black_box(agg.fast_aggregate_verify(true, black_box(&bmsg), DST, &pk_refs)) == ok);
+        }
+        let aggregate = t.elapsed().as_nanos() as f64 / 5.0;
+        if r >= 3 {
+            b_single.push(single);
+            b_agg.push(aggregate);
+            b_ec.push(e);
+        }
+    }
+    println!("{{\n  \"mode\": \"leanxmss\", \"stack\": \"rust\", \"arch\": \"{}\", \"os\": \"{}\", \"rounds\": {rounds}, \"threads\": 1,", std::env::consts::ARCH, std::env::consts::OS);
+    println!("  \"reference_vectors\": {}, \"reference_valid\": {}, \"slot_signatures\": {}, \"rejected_after_full_work\": {}, \"rejected_at_digit_sum\": {},", reference.len(), reference.iter().filter(|v| v.accept).count(), slot.len(), late.len(), early.len());
+    println!("  \"reference_keccak_calls\": [{}],", ref_calls.iter().map(|(n, a, c)| format!("[\"{n}\", {a}, {c}]")).collect::<Vec<_>>().join(", "));
+    println!("  \"keccak_calls_per_valid\": {CALLS}, \"keccak_permutations_per_valid\": {PERMS:.0}, \"signature_bytes\": {},", leanxmss::SIG);
+    println!(
+        "  \"bls\": {{\"lib\": \"blst 0.3 (min_pk)\", \"ecrecover_ns\": {:.0}, \"verify_one_signature_ns\": {}, \"fast_aggregate_verify_256_keys_ns\": {}}},\n  \"results\": [",
+        med(&b_ec, 0.5), q3(&b_single), q3(&b_agg)
+    );
+    for (i, (lib, _, _)) in libs.iter().enumerate() {
+        let r = &rows[i];
+        println!(
+            "    {{\"keccak\": \"{lib}\", \"ecrecover_ns\": {:.0}, \"verify_valid_ns\": {}, \"verify_rejected_full_work_ns\": {}, \"verify_rejected_at_digit_sum_ns\": {}, \"ns_per_permutation\": {:.1}, \"slot_256_ms\": {:.3}, \"block_1024_ms\": {:.3}, \"implied_gas_valid\": {}}}{}",
+            med(&r[0], 0.5), q3(&r[1]), q3(&r[2]), q3(&r[3]), med(&r[1], 0.5) / PERMS,
+            med(&r[1], 0.5) * 256.0 / 1e6, med(&r[1], 0.5) * 1024.0 / 1e6, q3(&r[4]),
+            if i + 1 < libs.len() { "," } else { "" }
+        );
+    }
+    println!("  ]\n}}");
+}
+
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or("../vectors".into());
     match std::env::args().nth(2).as_deref() {
@@ -540,6 +732,7 @@ fn main() {
         Some("slh") => return slh(&dir),
         Some("slh-worst") => return slh_worst(&dir),
         Some("leansphincs") => return lean(&dir),
+        Some("leanxmss") => return xmss(&dir),
         Some("keccakf") => {
             let ec = gen_ec(100);
             assert!(ec.iter().all(ec_c));

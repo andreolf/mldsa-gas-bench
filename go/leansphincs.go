@@ -159,8 +159,8 @@ type lsVec struct {
 	pk, msg, sig []byte
 }
 
-func lean(dir string, ec []ecvec) {
-	f, err := os.Open(dir + "/leansphincs_160.rsp")
+func loadLsFile(path string) []lsVec {
+	f, err := os.Open(path)
 	if err != nil {
 		panic(err)
 	}
@@ -188,6 +188,11 @@ func lean(dir string, ec []ecvec) {
 			all = append(all, cur)
 		}
 	}
+	return all
+}
+
+func lean(dir string, ec []ecvec) {
+	all := loadLsFile(dir + "/leansphincs_160.rsp")
 	backends := []struct {
 		name string
 		h    kstate
