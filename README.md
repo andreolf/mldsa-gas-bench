@@ -500,3 +500,47 @@ Sizes and charges are the EIPs' own figures. ML-DSA-65 is a 3,309-byte signature
 Not included: the sender's `VERIFY` frame, a deploy frame, the value transfer, per-frame cost, state gas, tip. Not measured: ML-DSA-65 or SLH-DSA-SHA2-128s as proof-frame verifiers (their charges here are precompile prices from other EIPs), and the execution gas of the `VERIFY` frame for each account type. The table goes stale when EIP-8141's constants change.
 
 Reproduce: `python3 analysis/frame_tx_cost.py` prints the table's numbers.
+
+## leanXMSS verification: one signature, one slot, one block under EIP-8558 (2026-12-30)
+
+Question: what does verifying the consensus layer's post-quantum signatures cost in CPU time? EIP-8530 replaces BLS with leanXMSS, and EIP-8558 (draft, values marked provisional) carries the signatures without aggregation: 256 attesters sign per slot, every node receives each signature, and a block carries up to 1,024 (`MAX_ATTESTATION_SIGNATURES_PER_BLOCK`). The EIPs and their threads give sizes and an EVM gas figure, but no native timing.
+
+- Scheme: parameter set `leanXMSS:160-v1` (one Merkle tree of height 32, WOTS+C with v=80, w=4, T=160, 20-byte hashes; 40-byte public key, 2,264-byte signature, 40-byte message), from github.com/ethereum/lean-xmss-specs at commit 94ad083 (after tag v0.3). That repository says the scheme is under audit and may change.
+- Verifier: written here from the Python reference (`evm/xmss.py`), once in Rust (`rust/src/leanxmss.rs`) and once in Go (`go/leanxmss.go`), each generic over the Keccak-256 implementation. Not reviewed; for timing only.
+- Vectors: the 33 in the reference repo's Foundry tests (`vectors/leanxmss_160.rsp`, 6 valid, 27 invalid), which every back end must get right before anything is timed. Timing uses 256 signatures by 256 different keys, one each, made with the reference signer (`vectors/leanxmss_160_slot.rsp`, built by `analysis/leanxmss_vectors.py`): one slot's attesters. The keys are the specification's keys pruned at b=3, which changes key generation but not verification.
+- Work per valid signature: 114 Keccak-256 calls (1 digest, 80 chain steps, 1 WOTS public key, 32 tree nodes) and 126 Keccak-f permutations, the same for every valid signature because the digit sum is fixed. The call count matches the reference repo's figure for its EVM verifier.
+- Timing: one thread, 30 rounds after 3 warm-up rounds, each round 1,024 verifications (the 256 signatures four times) timed back to back with ECRECOVER. Two runs per build; the runs agree within 2% for every figure below (7% for one BLS figure on Sapphire Rapids).
+
+Microseconds per valid signature, median, mean of the two runs:
+
+| Keccak-256 implementation | Apple M5 Max | Sapphire Rapids | EPYC 9B14 | Haswell | Axion (Neoverse V2) |
+|---|---:|---:|---:|---:|---:|
+| keccak-asm 0.1.9 (Rust, cryptogams assembly) | 15.3 | 41.9 | 38.5 | 64.5 | 58.2 |
+| RustCrypto sha3 0.12 | 15.9 | 41.4 | 37.3 | 64.9 | 68.3 |
+| RustCrypto keccak 0.2 permutation, sponge written here | 15.9 | 38.5 | 35.9 | 64.0 | 68.2 |
+| tiny-keccak 2 (Rust, portable) | 20.9 | 51.1 | 49.3 | 84.2 | 37.6 |
+| go-ethereum `crypto.NewKeccakState` | 30.3 | 54.4 | 53.5 | 84.2 | 46.2 |
+| golang.org/x/crypto/sha3 `NewLegacyKeccak256` | 30.4 | 55.5 | 51.8 | 95.8 | 46.7 |
+| RustCrypto sha3 0.12, built with `--cfg keccak_backend="soft"` | 19.1 | 50.5 | 48.0 | 84.4 | 36.8 |
+
+What that means per slot and per block, fastest to slowest default build on each machine, with BLS (blst 0.3.17, min-pk, public keys already decoded) on the same machine:
+
+| | Apple M5 Max | Sapphire Rapids | EPYC 9B14 | Haswell | Axion |
+|---|---:|---:|---:|---:|---:|
+| 256 leanXMSS signatures (one slot), ms | 3.9–7.8 | 9.9–14.2 | 9.2–13.7 | 16.4–24.5 | 9.6–17.5 |
+| 1,024 leanXMSS signatures (a full block), ms | 15.7–31.1 | 39.5–56.8 | 36.7–54.8 | 65.5–98.1 | 38.6–70.0 |
+| One BLS signature verification, ms | 0.40 | 0.99 | 0.94 | 1.75 | 0.87 |
+| One BLS aggregate over 256 keys (`fast_aggregate_verify`), ms | 0.47 | 1.12 | 1.07 | 1.97 | 1.02 |
+| leanXMSS implied gas (3000 × t / t(ECRECOVER)), fastest default build | 2,960 | 3,040 | 2,750 | 3,560 | 3,160 |
+
+Machines: the M5 Max as above; Google Cloud VMs with 4 vCPUs, Debian 12.15, Go 1.27.4, Rust 1.100.1: c3-standard-4 (Xeon Platinum 8481C), c3d-standard-4 (EPYC 9B14), n1-standard-4 (Intel Xeon 2.3 GHz, family 6 model 63, Haswell: AVX2, no AVX-512, no SHA-NI), c4a-standard-4 (Neoverse V2). The M5 Max was running other work during its runs; its two runs still agree within 1%.
+
+What the numbers say:
+
+- One leanXMSS verification is 15 to 96 µs across all machines and libraries, which is 13 to 27 times less than one BLS verification on the same machine.
+- Without aggregation the comparison per slot goes the other way: 256 leanXMSS signatures cost 8 to 17 times one BLS aggregate over 256 keys. In absolute terms that is 4 to 25 ms per slot and 16 to 98 ms for a full block, on one core.
+- An invalid signature never costs more than a valid one. One that fails the digit-sum check is rejected after a single hash (0.12 to 0.92 µs); one that fails only at the root comparison costs the same as a valid one. The sender of an invalid signature still spends 2,264 bytes of every receiver's bandwidth.
+- The Keccak library matters by a factor of 1.4 to 2 on each machine, and no library is fastest everywhere. On Axion the two RustCrypto builds that use the ARMv8 SHA-3 instructions are the slowest (68 µs); the same code forced to its portable back end is the fastest (37 µs). This is the same effect as in the leanSPHINCS and Keccak-f sections above.
+- By time, native verification is about 2,750 to 3,560 implied gas with the fastest default build per machine, and at most 5,900 with any build tested. EIP-8141's rule for its own hash-based verifier (23,500 gas for 920 permutations, 25.5 each) would give 3,200 for 126 permutations. The reference EVM contract costs about 19,800 gas to execute (the reference repo's figure, not measured here).
+
+Not measured: more than one thread; signature decoding from SSZ, the lookup of public keys, and everything else a client does around verification; signing and key generation; BLS as clients batch it today (the BLS rows are single calls, not a model of a client's attestation pipeline); bandwidth; the EVM verifier's gas. Result files: `results/*leanxmss-run{1,2}.json`; `python3 analysis/leanxmss_table.py` prints them side by side.

@@ -245,6 +245,16 @@ func main() {
 		slhWorst(dir, ec)
 		return
 	}
+	if len(os.Args) > 2 && os.Args[2] == "leanxmss" {
+		ec := genEC(100)
+		for i := range ec {
+			if !ecrecoverCgo(&ec[i]) {
+				panic("ecrecover self-check failed")
+			}
+		}
+		xmssMode(dir, ec)
+		return
+	}
 	if len(os.Args) > 2 && os.Args[2] == "leansphincs" {
 		ec := genEC(100)
 		for i := range ec {
